@@ -86,7 +86,7 @@ class Credits(unittest.TestCase):
         self.assertTrue(c['places'])
         for place in ('India', 'USA', 'UK', 'EU', 'Singapore'):
             self.assertIn(place, c['places'], place)
-        self.assertIn('not a licence term', c['places'])
+        self.assertIn('This notice does not change the MIT licence.', c['places'])
         self.assertNotIn(c['places'], read(os.path.join(ROOT, 'LICENSE')))
         self.assertIn('Permission is hereby granted, free of charge, to any person', read(os.path.join(ROOT, 'LICENSE')))
         self.assertIn(c['places'], read(os.path.join(ROOT, 'NOTICE.md')))
