@@ -17,7 +17,7 @@
   <img src="docs/assets/one-base-three-casts.png" alt="One base, any brand. The FDS base beside two forks made by HEX, each with its own colours and checked contrast." width="880">
 </p>
 
-> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
+> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
 
 Yes, we know what FFS also stands for. That is the joke. We are a comedy startup.
 
@@ -202,7 +202,7 @@ Made by Raj Basu (Aparajit Basu).
 
 Free and open source, under the MIT licence. See [CREDITS.md](CREDITS.md).
 
-Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
+Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
 <!-- credits:end -->
 
 ## Licence
