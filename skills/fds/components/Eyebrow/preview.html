@@ -1,0 +1,23 @@
+<!-- @dsCard group="Frame" height=90 width=900 subtitle="Deck size. Upper case, unless the label holds a date." -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eyebrow: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  html, body { margin: 0; }
+  body { background: var(--bg); font-family: var(--font-sans); padding: 28px 0; }
+  .stack { display: flex; flex-direction: column; gap: 28px; }
+  .eyebrow { margin: 0; color: var(--link); white-space: nowrap; }
+  /* The capitals come from CSS, never from the source text, so a label holding a date can keep its case. */
+  .caps { text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="stack">
+  <p class="deck-label eyebrow caps">The plan</p>
+  <p class="deck-label eyebrow">Email, 05 Mar 2030</p>
+</div>
+</body>
+</html>

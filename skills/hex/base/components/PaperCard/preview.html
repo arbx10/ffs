@@ -1,0 +1,26 @@
+<!-- @dsCard group="Blocks" height=170 width=900 subtitle="Deck size. The paper stays white in both themes." -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PaperCard: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  html, body { margin: 0; }
+  body { background: var(--bg); font-family: var(--font-sans); padding: 28px 0; }
+  /* The paper's own colours. It stays white in both themes, as print does, so its ground and two inks are fixed values, not theme tokens. */
+  .paper { --paper: #FFFFFF; --paper-ink: #111111; --paper-text: #33435A; display: flex; flex-direction: column; gap: 12px; background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius-slide); padding: 32px 40px; }
+  .paper p { margin: 0; }
+  .label { font-size: 24px; line-height: 1.2; letter-spacing: 3px; color: var(--paper-label); }
+  .head { font-weight: 700; font-size: 44px; line-height: 1.15; color: var(--paper-ink); }
+  .by { font-size: 26px; line-height: 1.3; color: var(--paper-text); }
+</style>
+</head>
+<body>
+<div class="paper">
+  <p class="label">The Daily Sample, 17 Aug 2030</p>
+  <p class="head">A Headline That Makes The Point</p>
+  <p class="by">by A. Writer</p>
+</div>
+</body>
+</html>

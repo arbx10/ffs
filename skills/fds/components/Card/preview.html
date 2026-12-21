@@ -1,0 +1,25 @@
+<!-- @dsCard group="Blocks" height=170 width=1664 subtitle="Deck size, three in a row." -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  html, body { margin: 0; }
+  body { background: var(--bg); font-family: var(--font-sans); padding: 28px 0; }
+  .row { display: flex; flex-direction: row; gap: 28px; }
+  .card { flex: 1; display: flex; flex-direction: column; gap: 14px; background: var(--surface); border: 2px solid var(--line); border-top: 8px solid var(--rule); border-radius: var(--radius-slide); padding: 32px 36px; }
+  .card h3, .card p { margin: 0; }
+  .card h3 { font-weight: 700; color: var(--ink); }
+  .card p { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="card"><h3 class="deck-lead">Net Promoter Score</h3><p class="deck-body">Would people recommend us to a friend?</p></div>
+  <div class="card"><h3 class="deck-lead">K-factor</h3><p class="deck-body">Invites and word of mouth. Each user brings the next.</p></div>
+  <div class="card"><h3 class="deck-lead">Daily active users</h3><p class="deck-body">Do people come back every day?</p></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "Tara",
+  "code": "TARA",
+  "main": "#F2A541",
+  "link": null,
+  "accent": null,
+  "constants": {
+    "tara-gold": "#F2A541"
+  },
+  "overrides": {},
+  "fonts": {
+    "sans": null,
+    "tweet": null,
+    "display": null
+  },
+  "logo": {
+    "dark": null,
+    "light": null
+  },
+  "notes": "Tara is a made-up brand for this example. It means star in Sanskrit and Hindi."
+}

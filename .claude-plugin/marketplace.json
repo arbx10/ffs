@@ -1,0 +1,54 @@
+{
+  "name": "ffs",
+  "owner": {
+    "name": "Fav Star"
+  },
+  "metadata": {
+    "description": "FFS, the Fav Star Forever System. Open skills that cast a full design system from a name and one colour. Plain text, MIT.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "ffs",
+      "source": "./",
+      "strict": false,
+      "description": "All three FFS skills: FDS, HEX and TTKL. Cast a full design system from a name and one colour, with every text pair checked for contrast.",
+      "license": "MIT",
+      "skills": [
+        "./skills/fds",
+        "./skills/hex",
+        "./skills/ttkl"
+      ]
+    },
+    {
+      "name": "fds",
+      "source": "./",
+      "strict": false,
+      "description": "Forever Design System. An open base design system: colour, type, spacing and radius tokens, plus ten slide and page components.",
+      "license": "MIT",
+      "skills": [
+        "./skills/fds"
+      ]
+    },
+    {
+      "name": "hex",
+      "source": "./",
+      "strict": false,
+      "description": "Casts a full fork of the Forever Design System from a brand name, four letters and a main colour. Checks every colour pair for contrast.",
+      "license": "MIT",
+      "skills": [
+        "./skills/hex"
+      ]
+    },
+    {
+      "name": "ttkl",
+      "source": "./",
+      "strict": false,
+      "description": "The Tatkal lane. An express mode for quick answers that lists what it did not check and never skips safety.",
+      "license": "MIT",
+      "skills": [
+        "./skills/ttkl"
+      ]
+    }
+  ]
+}

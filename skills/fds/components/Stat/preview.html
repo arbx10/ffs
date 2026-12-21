@@ -1,0 +1,26 @@
+<!-- @dsCard group="Data" height=150 width=1664 subtitle="Deck size. First rule gold, the rest Favstar Blue." -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stat: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  html, body { margin: 0; }
+  body { background: var(--bg); font-family: var(--font-sans); padding: 28px 0; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px; }
+  .stat { display: flex; flex-direction: column; gap: 6px; border-top: 6px solid var(--rule); padding-top: 14px; }
+  .stat.first { border-top-color: var(--accent); }
+  .stat p { margin: 0; }
+  .count { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .label { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="stat first"><p class="deck-number count">50M+</p><p class="deck-body label">sample measure one, with its unit</p></div>
+  <div class="stat"><p class="deck-number count">2.5M</p><p class="deck-body label">sample measure two</p></div>
+  <div class="stat"><p class="deck-number count">About 43,000</p><p class="deck-body label">sample measure three, rounded in words</p></div>
+</div>
+</body>
+</html>
