@@ -1,4 +1,4 @@
-dist/
+dist/*.skill
 __pycache__/
 *.pyc
 .DS_Store

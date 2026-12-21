@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased, 21 Dec 2026
+## 0.1.0, 21 Dec 2026
 
-First public release, planned as version 0.1.0.
+First public release.
 
 - FDS, the Forever Design System: tokens, type, ten components and a sampler.
 - FDS bundles the Ubuntu font in `assets/fonts`, with its licence. No page calls Google Fonts.
@@ -22,4 +22,5 @@ First public release, planned as version 0.1.0.
 - The leak scan lets through the credits email and phone, and nothing else.
 - Ubuntu now ships as Canonical's unmodified TrueType files, with its copyright line.
 - A places notice in the README, NOTICE and CREDITS files, and in each skill README. The MIT text is unchanged.
+- The skill zips sit in `dist/`. The README links each one.
 - 29 tests.

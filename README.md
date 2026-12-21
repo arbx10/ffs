@@ -32,7 +32,7 @@ Yes, we know what FFS also stands for. That is the joke. We are a comedy startup
 
 **Claude apps (claude.ai and Claude Desktop).**
 
-1. Download a skill zip from [Releases](../../releases).
+1. Download a skill zip: [fds](dist/fds.zip), [hex](dist/hex.zip) or [ttkl](dist/ttkl.zip).
 2. Open Plugins in the sidebar. Select Add, then Upload plugin.
 3. Choose the zip. The skill then shows in your plugins list.
 
