@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="tokens.css">
+<title>Forever sampler</title>
+<style>
+  html, body { margin: 0; }
+  body { background: var(--page-bg); color: var(--ink); font-family: var(--font-sans); }
+  .slide { max-width: 1200px; margin: 0 auto; padding-bottom: 40px; }
+  .hero { background: var(--hero); color: var(--on-hero, var(--surface)); padding: 56px 64px 48px; }
+  .hero h1 { margin: 0; font-size: 84px; line-height: .95; letter-spacing: -.02em; }
+  .hero p { margin: 14px 0 0; font-size: 24px; }
+  .body { padding: 40px 64px 0; }
+  .eyebrow { color: var(--link); font-size: 18px; letter-spacing: 4px; text-transform: uppercase; margin: 0 0 10px; }
+  h2 { margin: 0 0 8px; font-size: 44px; line-height: 1.1; }
+  .lead { margin: 0 0 28px; font-size: 24px; color: var(--text); }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-bottom: 32px; }
+  .stat { border-top: 6px solid var(--rule); padding-top: 12px; }
+  .stat.first { border-top-color: var(--accent); }
+  .stat b { display: block; font-size: 56px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 20px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+  .card { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-slide); padding: 22px 26px; font-size: 20px; }
+  .card p { margin: 12px 0 0; }
+  .card a { color: var(--link); font-weight: 700; }
+  .chip { display: inline-block; background: var(--rule); color: var(--on-rule); border-radius: var(--radius-pill); padding: 6px 18px; font-weight: 700; font-size: 18px; }
+  .quiet { color: var(--muted); }
+  .band { background: var(--band); border-radius: var(--radius-slide); padding: 20px 32px; display: flex; gap: 24px; align-items: center; font-size: 22px; }
+  .band b { color: var(--band-label); white-space: nowrap; }
+  .band span { color: var(--band-text); }
+</style>
+</head>
+<body>
+<div class="slide">
+<div class="hero"><h1>Forever</h1><p>Design System. The base system.</p></div>
+<div class="body">
+<p class="eyebrow">The plan</p>
+<h2>One clear point per slide.</h2>
+<p class="lead">A lead line says why the point matters.</p>
+<div class="row">
+<div class="stat first"><b>50M+</b><span>sample measure one</span></div>
+<div class="stat"><b>2.5M</b><span>sample measure two</span></div>
+<div class="stat"><b>About 43,000</b><span>sample measure three</span></div>
+</div>
+<div class="cards">
+<div class="card"><span class="chip">Sample</span><p>Cards lift by colour, never by shadow. <a href="#">A link looks like this.</a></p></div>
+<div class="card"><p>Body text sits in ink on the card ground.</p><p class="quiet">A caption names the source and the date.</p></div>
+</div>
+<div class="band"><b>Day 100: 10 Apr 2030</b><span>One line the slide must land.</span></div>
+</div>
+</div>
+</body>
+</html>

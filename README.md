@@ -1,1 +1,214 @@
-# ffs
+<h1 align="center">FFS</h1>
+
+<p align="center">
+  <strong>The Fav Star Forever System.</strong><br>
+  Three open skills. One name and one colour become a full design system.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-0B1F3A?style=flat-square" alt="MIT licence"></a>
+  <a href="https://github.com/arbx10/ffs/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/arbx10/ffs/check.yml?style=flat-square&label=checks&color=1A70CA" alt="Checks"></a>
+  <img src="https://img.shields.io/badge/skills-3-1A70CA?style=flat-square" alt="3 skills">
+  <img src="https://img.shields.io/badge/dependencies-none-F2B705?style=flat-square" alt="No dependencies">
+  <img src="https://img.shields.io/badge/format-Agent%20Skills-0B1F3A?style=flat-square" alt="Agent Skills format">
+</p>
+
+<p align="center">
+  <img src="docs/assets/one-base-three-casts.png" alt="One base, any brand. The FDS base beside two forks made by HEX, each with its own colours and checked contrast." width="880">
+</p>
+
+> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
+
+Yes, we know what FFS also stands for. That is the joke. We are a comedy startup.
+
+## Who it is for
+
+- Founders who need a design system in one afternoon.
+- Designers who want an open base to fork for each client.
+- Developers who want design tokens they can read and test.
+- Anyone who uses Claude or another agent that reads Agent Skills.
+
+## Install
+
+**Claude apps (claude.ai and Claude Desktop).**
+
+1. Download a skill zip from [Releases](../../releases).
+2. Open Plugins in the sidebar. Select Add, then Upload plugin.
+3. Choose the zip. The skill then shows in your plugins list.
+
+You can also build the zips yourself. `sh tools/release.sh` writes them to `dist/`.
+
+**Claude Code.** One step per skill, on a current Claude Code release:
+
+```
+/plugin install ffs --marketplace arbx10/ffs
+/plugin install fds --marketplace arbx10/ffs
+/plugin install hex --marketplace arbx10/ffs
+/plugin install ttkl --marketplace arbx10/ffs
+```
+
+The first line installs all three skills at once. On an older version, add the marketplace first:
+
+```
+/plugin marketplace add arbx10/ffs
+/plugin install ffs@ffs
+```
+
+**Any agent that reads Agent Skills:**
+
+```sh
+npx skills add arbx10/ffs
+```
+
+Or copy a folder from `skills/` into your agent's skills folder.
+
+There is no build step. There are no dependencies. The scripts need only Python 3.
+
+## What it does
+
+| Skill | Stands for | What you get |
+| --- | --- | --- |
+| [HEX](skills/hex) | Hex codes, and a spell | A full fork of the design system, cast from your choices |
+| [FDS](skills/fds) | Forever Design System | The open base: tokens, type and ten components |
+| [TTKL](skills/ttkl) | Tatkal, Hindi for "at once" | An express lane for quick answers. It says what it skipped |
+
+## How it works
+
+```
+   CHOOSE             CAST IT             USE IT
+ ┌──────────┐       ┌──────────┐       ┌──────────────┐
+ │ a name   │ ────▶ │   HEX    │ ────▶ │ your design  │
+ │ a colour │       │  on FDS  │       │    system    │
+ └──────────┘       └──────────┘       └──────────────┘
+```
+
+Say it to your agent in plain words:
+
+> Cast a design system for my tea brand Tara. Four letters TARA. Main colour #F2A541.
+
+HEX checks every text pair, derives what fails, and builds the system on FDS.
+Use TTKL any time you want the short answer first.
+
+## Try it in one minute
+
+You do not need an agent for this part.
+
+```sh
+git clone https://github.com/arbx10/ffs && cd ffs
+
+python3 skills/hex/scripts/hex.py cast examples/tara/decisions.json --out ./tara
+```
+
+Then open `tara/sampler.html` in a browser.
+
+The cast prints what it changed, and why:
+
+```
+cast: Tara Design System -> ./tara
+  link           #0097df -> #91560A
+  hero           {link} -> #F2A541
+  on-hero        new -> #333333
+  link: derived: the main colour, darkened until it passes 4.5:1
+  ok   link        #91560A on surface       #FFFFFF   5.93:1  needs 4.5
+  ok   on-hero     #333333 on hero          #F2A541   6.15:1  needs 4.5
+```
+
+Tara is a made-up brand. Its gold fails as text on white. So HEX chose dark text and a darker link.
+The whole example lives in [examples/tara](examples/tara).
+
+## Accessible by default
+
+Every text colour is checked against the WCAG contrast formula.
+A brand colour that fails as text can still be a fill.
+HEX then picks the text colour that passes, and derives a darker link.
+It always tells you which values a machine chose.
+
+## What is in the box
+
+```
+skills/        three skills, one folder each
+  fds/         tokens.json, tokens.css, ten components, a sampler
+  hex/         the fork maker, hex.py and its copy of the base
+  ttkl/        the express lane, one file
+examples/      a worked example you can rebuild
+templates/     a blank skill to start from
+tools/         release, leak scan, packing and helpers
+tests/         29 tests, standard library only
+docs/          two builds, adding a skill
+```
+
+## Room for more
+
+FFS is built to grow. A new skill is one folder and one file.
+
+```sh
+sh tools/new-skill.sh font
+```
+
+Read [docs/ADD-A-SKILL.md](docs/ADD-A-SKILL.md) first. It is short.
+
+Skills we would love to see next:
+
+- a type picker
+- a voice guide
+- a logo brief
+- a slide builder on FDS
+
+## Fork it
+
+This repository is meant to be forked. Change the colours. Change the name. Ship your own.
+
+- [docs/TWO-BUILDS.md](docs/TWO-BUILDS.md) shows how to keep a private layer beside the public core.
+- `sh tools/release.sh` runs the tests, the leak scan and the packer.
+- `sh tools/set-home.sh your-name` points the install commands at your fork.
+
+## Tested
+
+- 29 tests cover colour maths, the fork maker, fonts and credits.
+- HEX was back-tested against two brand systems that people had built by hand.
+- Both forks matched the hand-built systems on every colour token.
+- In one of them HEX derived the same link colour the designers had chosen.
+
+Run them yourself: `python3 -m unittest discover -s tests`
+
+## Limits
+
+- HEX checks contrast only. A fork is not legal clearance.
+- Have a lawyer check a name or a palette where you trade. This is not legal advice.
+- The skills guide an agent. Read what it gives you before you rely on it.
+- Not affiliated with or endorsed by Anthropic. Claude is a trade mark of Anthropic.
+
+## Sister repo
+
+[RAI CUT skills](https://github.com/arbx10/raicut-skills) holds open skills for daily work.
+It covers a morning brief, house rules, deck rules, brand routing and low usage.
+
+## Contributing
+
+Fixes and new skills are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Please read the [code of conduct](CODE_OF_CONDUCT.md). Report security problems as [SECURITY.md](SECURITY.md) says.
+
+The house style is plain. Short sentences. No long dashes. No emojis. Hex codes on every colour.
+
+<!-- credits:start (made by tools/credits.py from credits.json, do not edit) -->
+## Credits
+
+Made by Raj Basu (Aparajit Basu).
+
+- LinkedIn: <https://www.linkedin.com/in/rajbasu>
+- Email: <contactrajbasu@gmail.com>
+- Business phone: +91 99586 25568
+
+Free and open source, under the MIT licence. See [CREDITS.md](CREDITS.md).
+
+Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
+<!-- credits:end -->
+
+## Licence
+
+MIT. Free and open source. See [LICENSE](LICENSE).
+
+Other people's marks and fonts are listed in [NOTICE.md](NOTICE.md).
+
+If FFS saved you an afternoon, a star helps the next person find it.

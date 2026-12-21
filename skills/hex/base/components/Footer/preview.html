@@ -1,0 +1,25 @@
+<!-- @dsCard group="Frame" height=80 width=1664 subtitle="Deck size. Dark logo on the grey ground." -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Footer: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  html, body { margin: 0; }
+  body { background: var(--bg); font-family: var(--font-sans); padding: 28px 0; }
+  .foot { display: flex; flex-direction: row; align-items: center; justify-content: space-between; height: 48px; }
+  .foot img { width: 48px; height: 48px; display: block; }
+  .foot p { margin: 0; color: var(--muted); text-align: right; }
+  /* Grey ground in this system: the dark logo always shows. */
+  .on-navy { display: none; }
+</style>
+</head>
+<body>
+<div class="foot">
+  <img class="on-navy" src="../../assets/logo-placeholder-light.svg" alt="Logo">
+  <img class="on-white" src="../../assets/logo-placeholder-dark.svg" alt="Logo">
+  <p class="deck-caption">Prepared for Sample Reader. Your contact line goes here.</p>
+</div>
+</body>
+</html>
