@@ -194,7 +194,7 @@ Run them yourself: `python3 -m unittest discover -s tests`
 - HEX checks contrast only. A fork is not legal clearance.
 - Have a lawyer check a name or a palette where you trade. This is not legal advice.
 - The skills guide an agent. Read what it gives you before you rely on it.
-- Not affiliated with or endorsed by Anthropic. Claude is a trade mark of Anthropic.
+- Not affiliated with, endorsed by or sponsored by Anthropic. Claude is a trade mark of Anthropic.
 
 ## Sister repo
 
