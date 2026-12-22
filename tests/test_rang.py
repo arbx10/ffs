@@ -1,4 +1,4 @@
-"""Tests for the FFS skills. Standard library only. Run: python3 -m unittest discover -s tests"""
+"""Tests for the RANG skills. Standard library only. Run: python3 -m unittest discover -s tests"""
 import filecmp
 import json
 import os
@@ -51,7 +51,7 @@ class Colour(unittest.TestCase):
 
 class Fork(unittest.TestCase):
     def cast(self, dec, **kw):
-        out = os.path.join(tempfile.mkdtemp(prefix='ffs_'), 'fork')
+        out = os.path.join(tempfile.mkdtemp(prefix='rang_'), 'fork')
         return H.cast(dec, BASE, out, **kw), out
 
     def test_empty_equals_base(self):

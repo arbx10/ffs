@@ -1,6 +1,6 @@
 # Notice
 
-FFS is MIT licensed. See the licence file.
+RANG is MIT licensed. See the licence file.
 
 ## Places
 
