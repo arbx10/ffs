@@ -1,6 +1,6 @@
 # HEX: cast the fork
 
-> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
+> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
 
 HEX casts a full fork of the Forever Design System from a few decisions.
 
