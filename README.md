@@ -19,6 +19,21 @@
 
 > Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
 
+## What FFS was, and why RANG
+
+This repo started life as FFS, the Fav Star Forever System.
+Fav Star is the company. Forever is how long a design system should last.
+System is the part that usually falls apart by Thursday.
+
+Yes, FFS also stands for "for f\*\*\*'s sake". That was the joke.
+It is the sigh you make when the brand blue drifts again.
+Or the groan when contrast fails an hour before launch.
+FFS was built, with love, so you make those noises less often.
+We are a comedy startup. We take colour seriously and ourselves far less so.
+
+The name grew up. RANG is Hindi for colour, and colour is the whole job.
+The skills, the checks and the jokes have not changed.
+
 ## Who it is for
 
 - Founders who need a design system in one afternoon.
