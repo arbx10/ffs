@@ -4,15 +4,18 @@
     "name": "Fav Star"
   },
   "metadata": {
-    "description": "RANG: open skills that cast a full design system from a name and one colour. Plain text, MIT.",
+    "description": "RANG. Open skills that cast a full design system from a name and one colour. Plain text, MIT.",
     "version": "0.1.0"
+  },
+  "renames": {
+    "ffs": "rang"
   },
   "plugins": [
     {
       "name": "rang",
       "source": "./",
       "strict": false,
-      "description": "All three RANG skills: FDS, HEX and TTKL. Cast a full design system from a name and one colour, with every text pair checked for contrast.",
+      "description": "All three RANG skills: FDS, HEX and TTKL. Cast a full design system from a name and one colour. Every text pair is checked for contrast.",
       "license": "MIT",
       "skills": [
         "./skills/fds",

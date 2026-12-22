@@ -38,7 +38,7 @@ Then open `sampler.html` and `hex-sheet.html` in the output folder.
 | [scripts/hex.py](scripts/hex.py) | The fork maker |
 | [base/](base) | A copy of FDS. Edit `skills/fds`, then run `sh tools/sync-base.sh` |
 
-A worked example lives in [examples/tara](../../examples/tara).
+A worked example lives in [examples/tara](https://github.com/arbx10/ffs/tree/main/examples/tara).
 
 ## Limits
 
