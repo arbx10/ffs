@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The places notice now ends: This notice does not change the MIT licence. The zips in `dist/` are rebuilt.
+- A line about Raj sits under "Made by" in the README. It comes from `about` in `credits.json`.
 
 ## 0.1.0, 21 Dec 2026
 

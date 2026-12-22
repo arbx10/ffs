@@ -96,6 +96,20 @@ class Credits(unittest.TestCase):
         for text in (C.render_credits(c), C.render_block(c)):
             self.assertNotIn('Singapore', text)
 
+    def test_about_line(self):
+        """A filled about line sits once in README.md, right under "Made by". CREDITS.md never carries it."""
+        c, readme = C.load(), read(os.path.join(ROOT, 'README.md'))
+        about = c['about'] + '\n\n' if c['about'] else ''
+        self.assertEqual(readme.count('Made by %s.\n\n%s- ' % (C.who(c), about)), 1)
+        if about:
+            self.assertEqual(readme.count(c['about']), 1)
+            self.assertNotIn(c['about'], read(os.path.join(ROOT, 'CREDITS.md')))
+
+    def test_empty_about_drops(self):
+        c = dict(C.load(), about='A test line.')
+        self.assertIn('Made by %s.\n\nA test line.\n\n- ' % C.who(c), C.render_block(c))
+        self.assertIn('Made by %s.\n\n- ' % C.who(c), C.render_block(dict(c, about='')))
+
     def test_licence_holder(self):
         self.assertIn(HOLDER, read(os.path.join(ROOT, 'LICENSE')))
 
