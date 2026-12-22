@@ -21,7 +21,7 @@ Pages fall back to system fonts for those two.
 
 ## Anthropic
 
-Claude is a trade mark of Anthropic. This project is not affiliated with Anthropic.
+Claude is a trade mark of Anthropic. This project is not affiliated with, endorsed by or sponsored by Anthropic.
 
 ## Not legal advice
 
