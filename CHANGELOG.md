@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The places notice now ends: This notice does not change the MIT licence. The zips in `dist/` are rebuilt.
+- The product is now RANG, and the repository moves to `arbx10/RANG`. The marketplace and the bundle plugin are now named `rang`.
 
 ## 0.1.0, 21 Dec 2026
 

@@ -31,7 +31,7 @@ fi
 python3 -m unittest discover -s tests -q || fail=1
 python3 tools/leakscan.py . || fail=1
 
-if grep -rq 'OWNER/ffs' README.md docs 2>/dev/null; then
+if grep -rq 'OWNER/RANG' README.md docs 2>/dev/null; then
     if [ "${1:-}" = "--publish" ]; then
         echo "OWNER PLACEHOLDER REMAINS: run sh tools/set-home.sh <owner>"; fail=1
     else

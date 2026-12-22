@@ -33,7 +33,7 @@ Keep `SKILL.md` under 500 lines. Move detail into reference files.
 Add the skill in two places.
 
 1. `README.md`, in the table under "What it does". Link it as `(skills/<name>)`.
-2. `.claude-plugin/marketplace.json`. Add `"./skills/<name>"` to the `ffs` plugin, and add a plugin of its own.
+2. `.claude-plugin/marketplace.json`. Add `"./skills/<name>"` to the `rang` plugin, and add a plugin of its own.
 
 ## Check it
 
