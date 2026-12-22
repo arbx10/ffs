@@ -3,6 +3,10 @@
 ## Unreleased
 
 - The places notice now ends: This notice does not change the MIT licence. The zips in `dist/` are rebuilt.
+- The product is now RANG. The marketplace and the bundle plugin are now named `rang`.
+- An old `ffs` install keeps working. To switch, run `claude plugin marketplace remove ffs`, then install again.
+- `tools/set-home.sh` now points the install lines at your fork. Before, it changed nothing.
+- `skills/hex` and `examples/tara` now hold their licence files.
 
 ## 0.1.0, 21 Dec 2026
 

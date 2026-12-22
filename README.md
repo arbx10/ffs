@@ -1,7 +1,7 @@
-<h1 align="center">FFS</h1>
+<h1 align="center">RANG</h1>
 
 <p align="center">
-  <strong>The Fav Star Forever System.</strong><br>
+  <strong>RANG is Hindi for colour.</strong><br>
   Three open skills. One name and one colour become a full design system.
 </p>
 
@@ -19,7 +19,20 @@
 
 > Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
 
-Yes, we know what FFS also stands for. That is the joke. We are a comedy startup.
+## What FFS was, and why RANG
+
+This repo started life as FFS, the Fav Star Forever System.
+Fav Star is the company. Forever is how long a design system should last.
+System is the part that usually falls apart by Thursday.
+
+Yes, FFS also stands for "for f\*\*\*'s sake". That was the joke.
+It is the sigh you make when the brand blue drifts again.
+Or the groan when contrast fails an hour before launch.
+FFS was built, with love, so you make those noises less often.
+We are a comedy startup. We take colour seriously and ourselves far less so.
+
+The name grew up. RANG is Hindi for colour, and colour is the whole job.
+The skills, the checks and the jokes have not changed.
 
 ## Who it is for
 
@@ -41,7 +54,7 @@ You can also build the zips yourself. `sh tools/release.sh` writes them to `dist
 **Claude Code.** One step per skill, on a current Claude Code release:
 
 ```
-/plugin install ffs --marketplace arbx10/ffs
+/plugin install rang --marketplace arbx10/ffs
 /plugin install fds --marketplace arbx10/ffs
 /plugin install hex --marketplace arbx10/ffs
 /plugin install ttkl --marketplace arbx10/ffs
@@ -51,8 +64,10 @@ The first line installs all three skills at once. On an older version, add the m
 
 ```
 /plugin marketplace add arbx10/ffs
-/plugin install ffs@ffs
+/plugin install rang@rang
 ```
+
+Added the old `ffs` marketplace before? Run `/plugin marketplace remove ffs` first.
 
 **Any agent that reads Agent Skills:**
 
@@ -101,7 +116,7 @@ python3 skills/hex/scripts/hex.py cast examples/tara/decisions.json --out ./tara
 
 Then open `tara/sampler.html` in a browser.
 
-The cast prints what it changed, and why:
+The cast prints what it changed, and why. This is part of the output:
 
 ```
 cast: Tara Design System -> ./tara
@@ -113,8 +128,11 @@ cast: Tara Design System -> ./tara
   ok   on-hero     #333333 on hero          #F2A541   6.15:1  needs 4.5
 ```
 
-Tara is a made-up brand. Its gold fails as text on white. So HEX chose dark text and a darker link.
-The whole example lives in [examples/tara](examples/tara).
+The full output also holds two FAIL rows: `rule` and `muted` on white. Use both for decoration only.
+
+Tara is a made-up brand here. It has no link to our TARA repo.
+Its gold fails as text on white. So HEX chose dark text and a darker link.
+The main files of that example sit in [examples/tara](examples/tara). Run the cast for the rest.
 
 ## Accessible by default
 
@@ -133,13 +151,13 @@ skills/        three skills, one folder each
 examples/      a worked example you can rebuild
 templates/     a blank skill to start from
 tools/         release, leak scan, packing and helpers
-tests/         29 tests, standard library only
+tests/         31 tests, standard library only
 docs/          two builds, adding a skill
 ```
 
 ## Room for more
 
-FFS is built to grow. A new skill is one folder and one file.
+RANG is built to grow. A new skill is one folder and one file.
 
 ```sh
 sh tools/new-skill.sh font
@@ -164,7 +182,7 @@ This repository is meant to be forked. Change the colours. Change the name. Ship
 
 ## Tested
 
-- 29 tests cover colour maths, the fork maker, fonts and credits.
+- 31 tests cover colour maths, the fork maker, fonts and credits.
 - HEX was back-tested against two brand systems that people had built by hand.
 - Both forks matched the hand-built systems on every colour token.
 - In one of them HEX derived the same link colour the designers had chosen.
@@ -180,7 +198,7 @@ Run them yourself: `python3 -m unittest discover -s tests`
 
 ## Sister repo
 
-[RAI CUT skills](https://github.com/arbx10/raicut-skills) holds open skills for daily work.
+[RITI](https://github.com/arbx10/raicut-skills) holds open skills for daily work.
 It covers a morning brief, house rules, deck rules, brand routing and low usage.
 
 ## Contributing
@@ -211,4 +229,4 @@ MIT. Free and open source. See [LICENSE](LICENSE).
 
 Other people's marks and fonts are listed in [NOTICE.md](NOTICE.md).
 
-If FFS saved you an afternoon, a star helps the next person find it.
+If RANG saved you an afternoon, a star helps the next person find it.
