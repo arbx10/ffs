@@ -67,6 +67,8 @@ The first line installs all three skills at once. On an older version, add the m
 /plugin install rang@rang
 ```
 
+Added the old `ffs` marketplace before? Run `/plugin marketplace remove ffs` first.
+
 **Any agent that reads Agent Skills:**
 
 ```sh
@@ -114,7 +116,7 @@ python3 skills/hex/scripts/hex.py cast examples/tara/decisions.json --out ./tara
 
 Then open `tara/sampler.html` in a browser.
 
-The cast prints what it changed, and why:
+The cast prints what it changed, and why. This is part of the output:
 
 ```
 cast: Tara Design System -> ./tara
@@ -126,8 +128,11 @@ cast: Tara Design System -> ./tara
   ok   on-hero     #333333 on hero          #F2A541   6.15:1  needs 4.5
 ```
 
-Tara is a made-up brand. Its gold fails as text on white. So HEX chose dark text and a darker link.
-The whole example lives in [examples/tara](examples/tara).
+The full output also holds two FAIL rows: `rule` and `muted` on white. Use both for decoration only.
+
+Tara is a made-up brand here. It has no link to our TARA repo.
+Its gold fails as text on white. So HEX chose dark text and a darker link.
+The main files of that example sit in [examples/tara](examples/tara). Run the cast for the rest.
 
 ## Accessible by default
 
@@ -146,7 +151,7 @@ skills/        three skills, one folder each
 examples/      a worked example you can rebuild
 templates/     a blank skill to start from
 tools/         release, leak scan, packing and helpers
-tests/         29 tests, standard library only
+tests/         31 tests, standard library only
 docs/          two builds, adding a skill
 ```
 
@@ -177,7 +182,7 @@ This repository is meant to be forked. Change the colours. Change the name. Ship
 
 ## Tested
 
-- 29 tests cover colour maths, the fork maker, fonts and credits.
+- 31 tests cover colour maths, the fork maker, fonts and credits.
 - HEX was back-tested against two brand systems that people had built by hand.
 - Both forks matched the hand-built systems on every colour token.
 - In one of them HEX derived the same link colour the designers had chosen.

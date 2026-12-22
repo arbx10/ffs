@@ -30,10 +30,11 @@ Keep `SKILL.md` under 500 lines. Move detail into reference files.
 
 ## List it
 
-Add the skill in two places.
+Add the skill in three places.
 
 1. `README.md`, in the table under "What it does". Link it as `(skills/<name>)`.
 2. `.claude-plugin/marketplace.json`. Add `"./skills/<name>"` to the `rang` plugin, and add a plugin of its own.
+3. `tests/test_rang.py`. Add its name to the list in `test_skill_headers`.
 
 ## Check it
 
