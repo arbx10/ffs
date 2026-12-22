@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-0B1F3A?style=flat-square" alt="MIT licence"></a>
-  <a href="https://github.com/arbx10/RANG/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/arbx10/RANG/check.yml?style=flat-square&label=checks&color=1A70CA" alt="Checks"></a>
+  <a href="https://github.com/arbx10/ffs/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/arbx10/ffs/check.yml?style=flat-square&label=checks&color=1A70CA" alt="Checks"></a>
   <img src="https://img.shields.io/badge/skills-3-1A70CA?style=flat-square" alt="3 skills">
   <img src="https://img.shields.io/badge/dependencies-none-F2B705?style=flat-square" alt="No dependencies">
   <img src="https://img.shields.io/badge/format-Agent%20Skills-0B1F3A?style=flat-square" alt="Agent Skills format">
@@ -54,23 +54,23 @@ You can also build the zips yourself. `sh tools/release.sh` writes them to `dist
 **Claude Code.** One step per skill, on a current Claude Code release:
 
 ```
-/plugin install rang --marketplace arbx10/RANG
-/plugin install fds --marketplace arbx10/RANG
-/plugin install hex --marketplace arbx10/RANG
-/plugin install ttkl --marketplace arbx10/RANG
+/plugin install rang --marketplace arbx10/ffs
+/plugin install fds --marketplace arbx10/ffs
+/plugin install hex --marketplace arbx10/ffs
+/plugin install ttkl --marketplace arbx10/ffs
 ```
 
 The first line installs all three skills at once. On an older version, add the marketplace first:
 
 ```
-/plugin marketplace add arbx10/RANG
+/plugin marketplace add arbx10/ffs
 /plugin install rang@rang
 ```
 
 **Any agent that reads Agent Skills:**
 
 ```sh
-npx skills add arbx10/RANG
+npx skills add arbx10/ffs
 ```
 
 Or copy a folder from `skills/` into your agent's skills folder.
@@ -107,7 +107,7 @@ Use TTKL any time you want the short answer first.
 You do not need an agent for this part.
 
 ```sh
-git clone https://github.com/arbx10/RANG && cd RANG
+git clone https://github.com/arbx10/ffs && cd ffs
 
 python3 skills/hex/scripts/hex.py cast examples/tara/decisions.json --out ./tara
 ```
@@ -193,7 +193,7 @@ Run them yourself: `python3 -m unittest discover -s tests`
 
 ## Sister repo
 
-[RITI](https://github.com/arbx10/RITI) holds open skills for daily work.
+[RITI](https://github.com/arbx10/raicut-skills) holds open skills for daily work.
 It covers a morning brief, house rules, deck rules, brand routing and low usage.
 
 ## Contributing
