@@ -1,6 +1,6 @@
 ---
 name: New skill
-about: Propose a skill for FFS
+about: Propose a skill for RANG
 labels: new skill
 ---
 
