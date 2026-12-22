@@ -214,6 +214,8 @@ The house style is plain. Short sentences. No long dashes. No emojis. Hex codes 
 
 Made by Raj Basu (Aparajit Basu).
 
+Raj is a pretty weird and goofy guy. Raj keeps trying different things: daydreaming, design, business and building silly little things. Raj keeps having good luck.
+
 - LinkedIn: <https://www.linkedin.com/in/rajbasu>
 - Email: <contactrajbasu@gmail.com>
 - Business phone: +91 99586 25568
