@@ -13,7 +13,8 @@ Fork it to make your own. The HEX skill does that in one command.
 | `tokens.json` | Colour, type, spacing and radius tokens. The source of truth. |
 | `tokens.css` | The same tokens as CSS variables and type classes. Generated. |
 | `components/` | Ten components and a cover. Each has a preview you can open. |
-| `assets/` | Two placeholder marks and the star icon. |
+| `sampler.html` | One page that shows the tokens in use. Generated. |
+| `assets/` | Two placeholder marks, the star icon and the Ubuntu fonts. |
 
 ## Where the values come from
 
@@ -39,9 +40,9 @@ Token notes say "From Classic" or "From Brand" for that reason.
 - Paint grounds with `page-bg`, alias `bg`. Paint cards with `surface`.
 - Set titles and body in `ink`, alias `text`. Set page headings in `heading`.
 - Set links, eyebrows and step numbers in `link`.
-- Set captions, handles and footers in `muted`. Never use it for essential text.
+- Set captions, handles and footers in `muted`. Never use it for essential text: use `ink` there.
 - Draw rules, chart bars, chips and focus rings in `rule`.
-- Spend `accent` once per slide: the top stat, rank one or the cover rule.
+- Spend `accent` once per slide: the top stat, rank one or the cover rule. A band label comes first if there is one.
 - Put text on the accent in `on-accent`. Never set accent text on white.
 - Paint the cover and the closing slide in `hero`. Set their text in `surface`.
 - Paint callout bands in `band`, label in `band-label`, text in `band-text`.
@@ -53,7 +54,8 @@ Classic colours win, so some Classic failures carry over. They are kept and flag
 
 - `link` on `surface` is about 3.2 to 1. It fails 4.5 to 1 for body text.
 - `link` on `page-bg` is lower still. Prefer `surface` behind eyebrows.
-- `muted` fails 4.5 to 1 on `surface`. Use it for decoration only.
+- `muted` is about 2.1 to 1 on `surface` and 1.6 to 1 on `page-bg`. Use it for decoration only.
+- `heading` is about 4.4 to 1 on `page-bg`. Use it there at 24px or larger.
 - White on `hero` is about 3.2 to 1. Hero text must be 24px or larger.
 
 A fork can fix these. HEX derives a `link` that passes, and adds `on-hero`.

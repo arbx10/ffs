@@ -19,8 +19,12 @@ A value typed from memory drifts. A value read from the file cannot.
 ## What you can do with it
 
 - **Build in the base look.** Link `tokens.css`, then copy a component.
+  For a file outside this folder, copy `tokens.css` and `assets/` beside it first.
 - **Fork it for a brand.** Use the HEX skill. Do not edit tokens by hand.
-- **Check two colours.** Use the HEX `check` command.
+- **Check contrast.** The HEX `check` command reads a whole `tokens.json`, not two loose colours.
+
+HEX is a sister skill: <https://github.com/arbx10/ffs/tree/main/skills/hex>.
+If it is not installed, say so and give that link.
 
 ## Components
 
@@ -41,11 +45,12 @@ Each folder under `components/` has a guide and a preview. Read the guide before
 
 ## Rules that keep work safe
 
-- Text pairs must pass 4.5 to 1. Large text may pass at 3 to 1.
+- Text pairs must pass 4.5 to 1. Large text may pass at 3 to 1. Under that, no text at all.
 - The base has known contrast failures. `README.md` lists them. Never hide them.
-- Spend the accent once per slide.
+- Spend the accent once per slide. If a slide has a band, its label takes the accent. Every stat rule then stays `rule`. The sampler shows every part at once, so it is not a model slide.
 - Give a fork its own name and its own marks.
 
 ## If a token is missing
 
-Say so. Do not invent one. Add it to a fork through HEX `constants` or `overrides`.
+Say so. Do not invent one. Add it to a fork through HEX `constants`.
+To change a token that exists, use HEX `overrides`. Name the setting in your reply.

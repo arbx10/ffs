@@ -15,7 +15,7 @@
       "name": "rang",
       "source": "./",
       "strict": false,
-      "description": "All three RANG skills: FDS, HEX and TTKL. Cast a full design system from a name and one colour. Every text pair is checked for contrast.",
+      "description": "All three RANG skills: FDS, HEX and TTKL. Cast a full design system from a name and one colour. The main colour pairs are checked for contrast.",
       "license": "MIT",
       "skills": [
         "./skills/fds",
@@ -37,7 +37,7 @@
       "name": "hex",
       "source": "./",
       "strict": false,
-      "description": "Casts a full fork of the Forever Design System from a brand name, four letters and a main colour. Checks every colour pair for contrast.",
+      "description": "Casts a full fork of the Forever Design System from a brand name, four letters and a main colour. Checks the main colour pairs for contrast.",
       "license": "MIT",
       "skills": [
         "./skills/hex"
@@ -47,7 +47,7 @@
       "name": "ttkl",
       "source": "./",
       "strict": false,
-      "description": "The Tatkal lane. An express mode for quick answers that lists what it did not check and never skips safety.",
+      "description": "The Tatkal lane. An express mode for quick answers. It lists what it did not check. It must never skip safety.",
       "license": "MIT",
       "skills": [
         "./skills/ttkl"

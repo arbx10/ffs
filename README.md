@@ -101,7 +101,8 @@ Say it to your agent in plain words:
 
 > Cast a design system for my tea brand Tara. Four letters TARA. Main colour #F2A541.
 
-HEX checks every text pair, derives what fails, and builds the system on FDS.
+HEX checks the main colour pairs and derives a link that passes.
+It then builds the system on FDS.
 Use TTKL any time you want the short answer first.
 
 ## Try it in one minute
@@ -123,22 +124,28 @@ cast: Tara Design System -> ./tara
   link           #0097df -> #91560A
   hero           {link} -> #F2A541
   on-hero        new -> #333333
-  link: derived: the main colour, darkened until it passes 4.5:1
+  chosen by the cast:
+    link #91560A: the main colour, darkened until it passes 4.5:1. 5.93:1 on surface, 4.53:1 on page-bg.
+    on-hero #333333: white fails on hero. Ink passes, 6.15:1.
+    on-rule #333333: white fails on rule. Ink passes, 6.15:1.
   ok   link        #91560A on surface       #FFFFFF   5.93:1  needs 4.5
   ok   on-hero     #333333 on hero          #F2A541   6.15:1  needs 4.5
 ```
 
-The full output also holds two FAIL rows: `rule` and `muted` on white. Use both for decoration only.
+The full output also holds five FAIL rows. It says what each may still do.
+`rule` and `muted` fail on white and on grey. Use both for decoration only.
+`heading` fails on grey for small text. Use it there at 24px or larger.
 
 Tara is a made-up brand here. It has no link to our TARA repo.
 Its gold fails as text on white. So HEX chose dark text and a darker link.
 The main files of that example sit in [examples/tara](examples/tara). Run the cast for the rest.
 
-## Accessible by default
+## Contrast checked by default
 
-Every text colour is checked against the WCAG contrast formula.
+HEX checks a fixed list of 19 colour pairs with the WCAG contrast formula.
 A brand colour that fails as text can still be a fill.
-HEX then picks the text colour that passes, and derives a darker link.
+HEX then picks the text colour that passes. It derives a link that passes too.
+The base keeps a few known failures. The table marks each one as FAIL.
 It always tells you which values a machine chose.
 
 ## What is in the box
@@ -151,7 +158,7 @@ skills/        three skills, one folder each
 examples/      a worked example you can rebuild
 templates/     a blank skill to start from
 tools/         release, leak scan, packing and helpers
-tests/         31 tests, standard library only
+tests/         113 tests, standard library only
 docs/          two builds, adding a skill
 ```
 
@@ -182,7 +189,7 @@ This repository is meant to be forked. Change the colours. Change the name. Ship
 
 ## Tested
 
-- 31 tests cover colour maths, the fork maker, fonts and credits.
+- 113 tests cover colour maths, the fork maker, hostile input, fonts, tools and credits.
 - HEX was back-tested against two brand systems that people had built by hand.
 - Both forks matched the hand-built systems on every colour token.
 - In one of them HEX derived the same link colour the designers had chosen.

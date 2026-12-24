@@ -1,6 +1,6 @@
 ---
 name: ttkl
-description: TTKL is the Tatkal lane, an express mode for quick answers. Use it when the user types /TTKL or TTKL, says Tatkal, asks for the express lane or fast lane, or says they are in a hurry and want the answer first. It answers at once, does the least checking that is safe, and lists what it did not check. It never skips safety on money, law, health, sending, deleting or publishing.
+description: TTKL is the Tatkal lane, an express mode for quick answers. Use it when the user types /TTKL or TTKL, says Tatkal, asks for the express lane or fast lane, or says they are in a hurry and want the answer first. It answers at once, does the least checking that is safe, and lists what it did not check. It must never skip safety on money, law, health, sending, deleting or publishing.
 license: MIT
 ---
 
@@ -29,7 +29,7 @@ Without either, use the full lane.
 3. **Check only what could make the answer wrong.** One lookup, if a fact may have changed. None, if not.
 4. **Skip the ceremony.** No long plan. No restating the question. No list of options.
 5. **Say what you skipped.** End with one line that starts "Unchecked:".
-6. **Offer the full lane once.** One line. Then stop.
+6. **Offer the full lane once.** One line, if anything is unchecked. Then stop.
 
 ## The answer shape
 
@@ -39,6 +39,9 @@ Without either, use the full lane.
 Unchecked: <what you did not verify, or "nothing">
 Full lane: say the word if you want this checked properly.
 ```
+
+If nothing is left unchecked, write "Unchecked: nothing" and leave out the full lane line.
+"Nothing" means you checked it, or it needs no check, like simple sums. If you answered from memory, say so.
 
 ## What TTKL never skips
 
@@ -53,6 +56,8 @@ Speed never buys these. If one applies, slow down. Say why in one line.
 - **Privacy.** Other people's personal details.
 
 In these cases give the fast part now. Hold the risky step for a clear yes.
+If you have no tool for that step, say so. Hand over the text or the steps for the user to do.
+The answer shape still applies.
 
 ## Honesty in a hurry
 

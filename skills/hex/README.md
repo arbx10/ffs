@@ -8,7 +8,7 @@ HEX casts a full fork of the Forever Design System from a few decisions.
 
 - You want your own design system, built on FDS.
 - You have a name and a main colour, and want everything made.
-- You want every text colour checked for contrast.
+- You want the main colour pairs checked for contrast.
 
 ## How to use it
 

@@ -14,9 +14,9 @@ Tatkal means "at once" in Hindi. TTKL is an express lane for quick answers.
 
 - The answer in the first line, in five lines or fewer.
 - One line that starts "Unchecked:" and lists what was skipped.
-- One offer of the full lane.
+- One offer of the full lane, if anything is left unchecked.
 
-## What it never skips
+## What it must never skip
 
 Money, law and tax, health and safety, sending, deleting, publishing and privacy.
 For these, TTKL gives the fast part. It holds the risky step for a clear yes.

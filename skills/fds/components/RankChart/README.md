@@ -8,7 +8,7 @@ The concept chart card: five ranked rows of placeholders, with rank one in gold.
 - the chip: the category, "Sample"
 - the caption under the card: "Concept view. Sample data only."
 
-**Use it** to show the product before the product exists. The rows hold no real posts, so nothing is a claim. Rank one is the slide's one gold accent: number, star and bar. The other stars are `sky`, the other bars `rule`. On a white page the number stays `ink`; gold is never text on white. The star is the drawn path from `assets/star.svg`, inline, filled by CSS.
+**Use it** to show the product before the product exists. The rows hold no real posts, so nothing is a claim. Rank one is the slide's one gold accent: star and bar. The other stars are `sky`, the other bars `rule`. The number stays `ink`; gold is never text on white. The star is the drawn path from `assets/star.svg`, inline, filled by CSS.
 
 | Surface | Card | Header | Row | Placeholders | Score |
 | --- | --- | --- | --- | --- | --- |
