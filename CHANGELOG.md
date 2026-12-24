@@ -25,6 +25,10 @@
 - The leak scan stops on a bad `DENYLIST` path and finds more phone shapes.
 - The leak scan also stops when the folder is missing.
 - The leak scan stops when the `DENYLIST` file is not UTF-8 text.
+- The leak scan reads file names and every text file. It finds keys, tax numbers, chat links and more private links.
+- A phone number at the end of a sentence no longer slips past the leak scan. One very long line no longer slows it.
+- The packer leaves out hidden files, such as `.env`, and names each one.
+- TTKL has two triggers in every place: typing TTKL, or saying Tatkal.
 - `tools/pack.py --check` compares each zip with its source. The zips in `dist/` are rebuilt.
 - The check also finds a zip with no skill. An unknown flag builds nothing.
 - The check workflow pins its two actions to commits.

@@ -7,8 +7,7 @@ Tatkal means "at once" in Hindi. TTKL is an express lane for quick answers.
 ## Use it when
 
 - You type `/TTKL` or `TTKL`.
-- You say "Tatkal", "express lane" or "fast lane".
-- You are in a hurry and want the answer first.
+- You say "Tatkal".
 
 ## What you get
 

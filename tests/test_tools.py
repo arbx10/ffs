@@ -4,7 +4,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+import zipfile
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 
@@ -59,6 +61,42 @@ class LeakScan(Case):
             write(os.path.join(self.tmp, 'a.md'), 'call ' + ('-' if parts[0] == '415-555' else ' ').join(parts) + '\n')
             self.assertEqual(self.scan()[0], 1, parts)
 
+    def test_more_phone_shapes(self):
+        # A tilde splits each sample, so this file itself stays clean.
+        for s in ('Call me on 999~99 888~88.', 'Ph.999~99888~88 today', 'https://wa.me/9199~9998~8888', '9199~9998~8888', 'tel:+1415~5552~671',
+                  '020~ 79~46 09~58'):
+            write(os.path.join(self.tmp, 'a.md'), s.replace('~', '') + '\n')
+            self.assertEqual(self.scan()[0], 1, s)
+
+    def test_keys_and_links(self):
+        for s in ('AKIA~IOSFODNN7EXAMPLE', '-----BEGIN ~PRIVATE KEY-----', 'ABC~PE1234F', 'https://hooks.slack~.com/services/T0/B0/x',
+                  'https://www.figma~.com/design/AbCdEfGhIjKl/x', 'https://www.dropbox~.com/scl/x'):
+            write(os.path.join(self.tmp, 'a.md'), s.replace('~', '') + '\n')
+            self.assertEqual(self.scan()[0], 1, s)
+
+    def test_names_and_all_text(self):
+        mail = 'jane.doe~@example.com'.replace('~', '')
+        for rel in (mail + '.md', 'skills/x/leakscan.py', 'dist/notes.txt'):
+            folder = os.path.join(self.tmp, rel.replace('/', '_'))
+            write(os.path.join(folder, rel), 'x\n' if mail in rel else mail + '\n')
+            self.assertEqual(self.scan(folder)[0], 1, rel)
+        words = os.path.join(self.tmp, 'words.txt')
+        write(words, 'Project Zebra\n')
+        write(os.path.join(self.tmp, 'named', 'project zebra.md'), 'x\n')
+        self.assertEqual((self.scan('named')[0], self.scan('named', DENYLIST=words)[0]), (0, 1))
+
+    def test_nul_bytes_are_named(self):
+        with open(os.path.join(self.tmp, 'a.md'), 'wb') as f:
+            f.write('jane.doe~@example.com'.replace('~', '').encode('utf-16-le'))
+        code, out = self.scan()
+        self.assertEqual((code, 'cannot read' in out), (1, True))
+
+    def test_long_line_stays_quick(self):
+        write(os.path.join(self.tmp, 'a.md'), 'a.' * 40000 + '\n')
+        start = time.monotonic()
+        self.assertEqual(self.scan()[0], 0)
+        self.assertLess(time.monotonic() - start, 4)
+
     def test_plain_numbers_pass(self):
         write(os.path.join(self.tmp, 'a.md'), '2026-12-23, 1920 by 1080, #112233, 12.36:1, 0.7152, +0.05, 1 200 000\n')
         self.assertEqual(self.scan(), (0, 'leak scan: clean\n'))
@@ -112,6 +150,14 @@ class Pack(Case):
 
     def pack(self, *args):
         return self.run_tool(sys.executable, 'tools/pack.py', *args)
+
+    def test_hidden_files_stay_out(self):
+        write(os.path.join(self.tmp, 'skills', 'one', '.env'), 'planted\n')
+        write(os.path.join(self.tmp, 'skills', 'one', '.cache', 'x'), 'planted\n')
+        out = self.pack()[1]
+        self.assertIn(os.path.join('skills', 'one', '.env'), out)
+        with zipfile.ZipFile(os.path.join(self.tmp, 'dist', 'one.zip')) as z:
+            self.assertEqual([n for n in z.namelist() if '/.' in n], [])
 
     def test_check_finds_drift(self):
         self.assertEqual(self.pack('--check')[0], 1)

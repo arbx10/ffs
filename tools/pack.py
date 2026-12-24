@@ -3,6 +3,7 @@
 
 Both files hold the same thing: the skill folder at the top level.
 Each skill also gets the repo's CREDITS.md, and LICENSE if its folder has none.
+Hidden files, such as .env, stay out. The packer names each one.
 Entries are sorted and carry a fixed date, so the same source gives the same bytes.
 Usage: python3 tools/pack.py          build them (run from the repo root)
        python3 tools/pack.py --check  build nothing, compare dist/ with skills/
@@ -12,22 +13,20 @@ import os
 import sys
 import zipfile
 
-SKIP = {'__pycache__', '.DS_Store'}
-
 
 def members(name):
     """What the pack of one skill holds, as (name in the zip, path on disk)."""
     root = os.path.join('skills', name)
     entries = []
     for base, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP)
-        for fn in sorted(files):
-            if fn in SKIP or fn.endswith('.pyc'):
-                continue
-            entries.append(os.path.join(base, fn))
         for n in dirs + files:
             if os.path.islink(os.path.join(base, n)):
                 sys.exit('pack: %s is a link. A pack holds real files only.' % os.path.join(base, n))
+        hidden = sorted(n for n in dirs + files if n.startswith('.') and n != '.DS_Store')
+        for n in hidden:
+            print('pack: left out, hidden: %s' % os.path.join(base, n))
+        dirs[:] = sorted(d for d in dirs if d != '__pycache__' and not d.startswith('.'))
+        entries += [os.path.join(base, fn) for fn in sorted(files) if not fn.startswith('.') and not fn.endswith('.pyc')]
     extras = ['CREDITS.md']
     if not os.path.isfile(os.path.join(root, 'LICENSE')):
         extras.append('LICENSE')
