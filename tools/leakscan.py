@@ -47,7 +47,7 @@ CHECKS = [
     ('tax number', re.compile(r'(?<![A-Za-z])[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z](?![A-Za-z])')),
 ]
 LONG = re.compile(r'[A-Za-z0-9_-]{28,}')
-PIN = re.compile(r'(\buses: [\w.-]+/[\w./-]+@)[0-9a-f]{40}(?= # v\d)')
+PIN = re.compile(r'^(\s*(?:- )?uses: [\w.-]+/[\w./-]+@)[0-9a-f]{40}(?= # v\d)')
 
 
 def is_article_slug(s):
@@ -108,7 +108,9 @@ def scan(root, deny):
             if '\0' in text:
                 hits.append(('file the scan cannot read', rel, 'not UTF-8 text, or not readable'))
                 continue
-            in_workflows = os.path.dirname(rel) == os.path.join('.github', 'workflows')
+            # Only a step line in a workflow file may carry a pinned action id.
+            in_workflows = (os.path.dirname(rel) == os.path.join('.github', 'workflows')
+                            and os.path.splitext(fn)[1].lower() in ('.yml', '.yaml'))
             for n, line in enumerate(text.splitlines(), 1):
                 look('%s:%d' % (rel, n), line, PIN.sub(r'\1', line) if in_workflows else line)
     return hits
