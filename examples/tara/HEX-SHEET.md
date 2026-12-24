@@ -25,6 +25,7 @@ Four letters: TARA.
 | ink on surface | 12.63:1 | pass |
 | ink on page-bg | 9.66:1 | pass |
 | heading on surface | 5.74:1 | pass |
+| heading on page-bg | 4.39:1 | FAIL |
 | on-accent on accent | 9.08:1 | pass |
 | band-text on band | 12.36:1 | pass |
 | band-label on band | 9.08:1 | pass |
@@ -33,6 +34,8 @@ Four letters: TARA.
 | paper-text on paper | 10.04:1 | pass |
 | paper-label on paper | 5.66:1 | pass |
 | rule on surface | 2.05:1 | FAIL |
+| rule on page-bg | 1.56:1 | FAIL |
 | muted on surface | 2.09:1 | FAIL |
+| muted on page-bg | 1.60:1 | FAIL |
 
 Cast with HEX from the Forever Design System (FDS).

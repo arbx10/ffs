@@ -1,6 +1,6 @@
 # HEX: cast the fork
 
-> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+> Made for India, the USA, the UK, the EU, Singapore and Canada only. We do not offer it for use in any other place. We do not offer it for use in Quebec. This notice does not change the MIT licence.
 
 HEX casts a full fork of the Forever Design System from a few decisions.
 
@@ -8,7 +8,7 @@ HEX casts a full fork of the Forever Design System from a few decisions.
 
 - You want your own design system, built on FDS.
 - You have a name and a main colour, and want everything made.
-- You want every text colour checked for contrast.
+- You want the main colour pairs checked for contrast.
 
 ## How to use it
 

@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PlanColumn: preview</title>
 <link rel="stylesheet" href="../../tokens.css">
 <style>
@@ -18,11 +19,13 @@
 </style>
 </head>
 <body>
+<main>
 <div class="row">
   <div class="col"><p class="when">01 Mar 2030</p><p class="what">Work starts</p></div>
   <div class="col"><p class="when">15 Apr 2030</p><p class="what">Invite-only soft launch</p></div>
   <div class="col launch"><p class="when">01 Jul 2030</p><p class="what">Public launch</p></div>
   <div class="col open"><p class="when">Then</p><p class="what">The next release</p></div>
 </div>
+</main>
 </body>
 </html>

@@ -13,5 +13,6 @@ A small label in `link` above a title, upper case with letter spacing.
 | Web | `web-label`: 0.875rem, bold, line height 1.3 | 0.14em | upper, unless the label holds a date | `link` |
 
 - Do keep it short. It never wraps.
+- Do prefer `surface` behind it. In the base, `link` fails as text on `page-bg`.
 - Don't type the capitals in. Set them with `text-transform`, so a date keeps its case.
 - Don't set it in `rule` on navy, or in gold. It is a label, not an accent.

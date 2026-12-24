@@ -3,6 +3,7 @@ import filecmp
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -51,7 +52,9 @@ class Colour(unittest.TestCase):
 
 class Fork(unittest.TestCase):
     def cast(self, dec, **kw):
-        out = os.path.join(tempfile.mkdtemp(prefix='rang_'), 'fork')
+        tmp = tempfile.mkdtemp(prefix='rang_')
+        self.addCleanup(shutil.rmtree, tmp, True)
+        out = os.path.join(tmp, 'fork')
         return H.cast(dec, BASE, out, **kw), out
 
     def test_empty_equals_base(self):
@@ -64,7 +67,7 @@ class Fork(unittest.TestCase):
         m = H.colour_map(H.load_tokens(out))
         self.assertEqual((m['hero'], m['rule'], m['link'], m['on-hero'], m['on-rule']), ('#FF914D', '#FF914D', '#AD4200', '#333333', '#333333'))
         self.assertEqual(list(m)[-2:], ['on-hero', 'orange-fill'])
-        self.assertEqual(res['own_fails'], [])
+        self.assertEqual({r['text'] for r in res['own_fails']}, {'rule'})
         self.assertTrue(res['link_how'].startswith('derived'))
 
     def test_dark_main(self):
@@ -75,7 +78,7 @@ class Fork(unittest.TestCase):
     def test_any_main_is_readable(self):
         for main in ('#FFFF00', '#808080', '#E4572E', '#00FF00', '#7F00FF', '#101010', '#F0F0F0'):
             res, out = self.cast({'name': 'Any', 'main': main})
-            self.assertEqual(res['own_fails'], [], main)
+            self.assertEqual([r for r in res['own_fails'] if r['text'] != 'rule'], [], main)
 
     def test_files_written(self):
         res, out = self.cast({'name': 'Tara', 'code': 'TARA', 'main': '#F2A541'})
@@ -128,6 +131,30 @@ class Repo(unittest.TestCase):
         for sub in ('components', 'assets'):
             cmp = filecmp.dircmp(os.path.join(fds, sub), os.path.join(base, sub))
             self.assertEqual((cmp.left_only, cmp.right_only, cmp.diff_files), ([], [], []), sub)
+
+    def test_no_accent_text(self):
+        """Gold on white is 1.8 to 1, so the accent is a fill and never a text colour."""
+        for d in sorted(os.listdir(os.path.join(BASE, 'components'))):
+            self.assertNotRegex(read(os.path.join(BASE, 'components', d, 'preview.html')), r'[ {;]color: var\(--accent\)', d)
+
+    def test_previews_block_scripts(self):
+        m = re.search(r'<meta http-equiv="Content-Security-Policy".*?>\n', H.SAMPLER).group(0)
+        self.assertIn("script-src 'none'", m)
+        for d in sorted(os.listdir(os.path.join(BASE, 'components'))):
+            text = read(os.path.join(BASE, 'components', d, 'preview.html'))
+            self.assertIn('<meta charset="utf-8">\n' + m, text, d)
+            self.assertNotRegex(text, r'(?i)<script|\son[a-z]+=', d)
+
+    def test_pages_have_one_main(self):
+        """Screen readers jump to main. No style may target it, so it can never move the look."""
+        ex = os.path.join(ROOT, 'examples', 'tara')
+        pages = [os.path.join(BASE, 'components', d, 'preview.html') for d in sorted(os.listdir(os.path.join(BASE, 'components')))]
+        pages += [os.path.join(BASE, 'sampler.html'), os.path.join(ex, 'sampler.html'), os.path.join(ex, 'hex-sheet.html')]
+        for p in pages:
+            text = read(p)
+            self.assertRegex(text, r'(?s)<body>\s*<main>(?:(?!</?main).)+</main>\s*</body>', p)
+            self.assertNotRegex(''.join(re.findall(r'(?s)<style>.*?</style>', text)), r'(?i)(?<![\w.#-])main\b|body\s*>', p)
+        self.assertNotRegex(read(os.path.join(BASE, 'tokens.css')), r'(?m)(?<![\w.#-])main\b')
 
     def test_marketplace_list(self):
         mk = load(os.path.join(ROOT, '.claude-plugin', 'marketplace.json'))

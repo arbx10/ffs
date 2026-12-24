@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RankChart: preview</title>
 <link rel="stylesheet" href="../../tokens.css">
 <style>
@@ -16,9 +17,7 @@
   .chip { font-weight: 700; color: var(--on-rule); background: var(--rule); padding: 8px 20px; border-radius: var(--radius-pill); white-space: nowrap; }
   .row { display: flex; flex-direction: row; align-items: center; gap: 20px; padding: 6px 0; }
   .rank { width: 40px; font-weight: 700; font-size: 30px; line-height: 1; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
-  .row.one .rank { color: var(--accent); }
-  /* Gold is never text on white (1.8:1): on the light theme the number stays ink; the star and the bar carry the gold. */
-  html[data-theme="light"] .row.one .rank { color: var(--ink); }
+  /* Gold is never text on white (1.8:1): the number stays ink; the star and the bar carry the gold. */
   /* Placeholders, never a real post: the disc and the second line take line, the first line haze. */
   .disc { width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--line); }
   .lines { flex: 1; display: flex; flex-direction: column; gap: 10px; }
@@ -34,16 +33,18 @@
 </style>
 </head>
 <body>
+<main>
 <div class="chart">
   <div class="card">
     <div class="head"><p class="title">This week’s top five</p><p class="deck-caption chip">Sample</p></div>
-    <div class="row one"><p class="rank">1</p><div class="disc"></div><div class="lines"><i style="width:180px"></i><i style="width:300px"></i></div><div class="score"><svg viewBox="0 0 24 24" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:200px"></i></div></div>
-    <div class="row"><p class="rank">2</p><div class="disc"></div><div class="lines"><i style="width:174px"></i><i style="width:282px"></i></div><div class="score"><svg viewBox="0 0 24 24" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:168px"></i></div></div>
-    <div class="row"><p class="rank">3</p><div class="disc"></div><div class="lines"><i style="width:168px"></i><i style="width:264px"></i></div><div class="score"><svg viewBox="0 0 24 24" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:140px"></i></div></div>
-    <div class="row"><p class="rank">4</p><div class="disc"></div><div class="lines"><i style="width:162px"></i><i style="width:246px"></i></div><div class="score"><svg viewBox="0 0 24 24" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:112px"></i></div></div>
-    <div class="row"><p class="rank">5</p><div class="disc"></div><div class="lines"><i style="width:156px"></i><i style="width:228px"></i></div><div class="score"><svg viewBox="0 0 24 24" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:88px"></i></div></div>
+    <div class="row one"><p class="rank">1</p><div class="disc"></div><div class="lines"><i style="width:180px"></i><i style="width:300px"></i></div><div class="score"><svg viewBox="0 0 24 24" role="img" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:200px"></i></div></div>
+    <div class="row"><p class="rank">2</p><div class="disc"></div><div class="lines"><i style="width:174px"></i><i style="width:282px"></i></div><div class="score"><svg viewBox="0 0 24 24" role="img" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:168px"></i></div></div>
+    <div class="row"><p class="rank">3</p><div class="disc"></div><div class="lines"><i style="width:168px"></i><i style="width:264px"></i></div><div class="score"><svg viewBox="0 0 24 24" role="img" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:140px"></i></div></div>
+    <div class="row"><p class="rank">4</p><div class="disc"></div><div class="lines"><i style="width:162px"></i><i style="width:246px"></i></div><div class="score"><svg viewBox="0 0 24 24" role="img" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:112px"></i></div></div>
+    <div class="row"><p class="rank">5</p><div class="disc"></div><div class="lines"><i style="width:156px"></i><i style="width:228px"></i></div><div class="score"><svg viewBox="0 0 24 24" role="img" aria-label="Star"><path d="M12.0 1.5 L14.6 8.4 L22.0 8.8 L16.2 13.4 L18.2 20.5 L12.0 16.4 L5.8 20.5 L7.8 13.4 L2.0 8.8 L9.4 8.4 Z"/></svg><i style="width:88px"></i></div></div>
   </div>
   <p class="deck-caption caption">Concept view. Sample data only.</p>
 </div>
+</main>
 </body>
 </html>

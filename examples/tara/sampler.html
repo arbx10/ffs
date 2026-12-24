@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="tokens.css">
 <title>Tara sampler</title>
 <style>
@@ -30,9 +31,17 @@
   .band { background: var(--band); border-radius: var(--radius-slide); padding: 20px 32px; display: flex; gap: 24px; align-items: center; font-size: 22px; }
   .band b { color: var(--band-label); white-space: nowrap; }
   .band span { color: var(--band-text); }
+  @media (max-width: 700px) {
+    .hero { padding: 32px 16px 28px; }
+    .hero h1 { font-size: 48px; overflow-wrap: anywhere; }
+    .body { padding: 28px 16px 0; }
+    .row, .cards { grid-template-columns: 1fr; }
+    .band { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
 </style>
 </head>
 <body>
+<main>
 <div class="slide">
 <div class="hero"><h1>Tara</h1><p>Design System. TARA. Forked from FDS with HEX.</p></div>
 <div class="body">
@@ -51,5 +60,6 @@
 <div class="band"><b>Day 100: 10 Apr 2030</b><span>One line the slide must land.</span></div>
 </div>
 </div>
+</main>
 </body>
 </html>
