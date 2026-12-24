@@ -1,6 +1,6 @@
 ---
 name: ttkl
-description: TTKL is the Tatkal lane, an express mode for quick answers. Use it when the user types /TTKL or TTKL, says Tatkal, asks for the express lane or fast lane, or says they are in a hurry and want the answer first. It answers at once, does the least checking that is safe, and lists what it did not check. It must never skip safety on money, law, health, sending, deleting or publishing.
+description: TTKL is the Tatkal lane, an express mode for quick answers. Use it only when the user types /TTKL or TTKL, or says Tatkal. It answers at once, does the least checking that is safe, and lists what it did not check. It must never skip safety on money, law, health, sending, deleting or publishing.
 license: MIT
 ---
 
@@ -14,12 +14,12 @@ TTKL is the express lane for answers.
 
 | | TTKL, the express lane | The full lane |
 | --- | --- | --- |
-| When | The user types `/TTKL`, or says Tatkal | Everything else |
+| When | The user types `/TTKL` or `TTKL`, or says Tatkal | Everything else |
 | Goal | A useful answer now | Checked, finished work |
 | Checks | The least that is safe | All of them |
 | Ends with | What was not checked | What was verified |
 
-The trigger is the slash command when typed, and the word Tatkal when spoken.
+The trigger is TTKL when typed, with or without the slash, and the word Tatkal when spoken.
 Without either, use the full lane.
 
 ## How to answer in TTKL

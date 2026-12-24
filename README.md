@@ -158,7 +158,7 @@ skills/        three skills, one folder each
 examples/      a worked example you can rebuild
 templates/     a blank skill to start from
 tools/         release, leak scan, packing and helpers
-tests/         113 tests, standard library only
+tests/         119 tests, standard library only
 docs/          two builds, adding a skill
 ```
 
@@ -189,7 +189,7 @@ This repository is meant to be forked. Change the colours. Change the name. Ship
 
 ## Tested
 
-- 113 tests cover colour maths, the fork maker, hostile input, fonts, tools and credits.
+- 119 tests cover colour maths, the fork maker, hostile input, fonts, tools and credits.
 - HEX was back-tested against two brand systems that people had built by hand.
 - Both forks matched the hand-built systems on every colour token.
 - In one of them HEX derived the same link colour the designers had chosen.
@@ -223,7 +223,7 @@ Made by Raj Basu (Aparajit Basu).
 
 Raj is a pretty weird and goofy guy. Raj keeps trying different things: daydreaming, design, business and building silly little things. Raj keeps having good luck.
 
-- LinkedIn: <https://www.linkedin.com/in/rajbasu>
+- Contact: DM Raj on LinkedIn: <https://www.linkedin.com/in/rajbasu>
 
 Free and open source, under the MIT licence. See [CREDITS.md](CREDITS.md).
 

@@ -6,7 +6,7 @@ This project is free and open source, under the MIT licence.
 
 - Name: Raj Basu
 - Full name: Aparajit Basu
-- LinkedIn: <https://www.linkedin.com/in/rajbasu>
+- Contact: DM Raj on LinkedIn: <https://www.linkedin.com/in/rajbasu>
 
 ## Places
 
