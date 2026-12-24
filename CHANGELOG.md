@@ -27,6 +27,7 @@
 - The leak scan stops when the `DENYLIST` file is not UTF-8 text.
 - The leak scan reads file names and every text file. It finds keys, tax numbers, chat links and more private links.
 - A phone number at the end of a sentence no longer slips past the leak scan. One very long line no longer slows it.
+- A pinned action id now passes the leak scan only on a step line.
 - The packer leaves out hidden files, such as `.env`, and names each one.
 - TTKL has two triggers in every place: typing TTKL, or saying Tatkal.
 - `tools/pack.py --check` compares each zip with its source. The zips in `dist/` are rebuilt.

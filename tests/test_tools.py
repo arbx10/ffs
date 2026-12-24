@@ -111,6 +111,16 @@ class LeakScan(Case):
             write(os.path.join(self.tmp, 'repo', rel), line + '\n')
             self.assertEqual(self.scan('repo')[0], want, (rel, line))
 
+    def test_pin_rule_is_narrow(self):
+        pin = 'uses: actions/checkout@' + 'abcdef0123' * 4 + ' # v4.4.0'
+        for rel, line, want in (('.github/workflows/a.yml', '      - ' + pin, 0), ('.github/workflows/a.yaml', '        ' + pin, 0),
+                                ('.github/workflows/notes.txt', pin, 1), ('.github/workflows/a.yml', '        run: echo "' + pin + '"', 1),
+                                ('.github/workflows/a.yml', 'name: x ' + pin, 1), ('.github/workflows/sub/a.yml', pin, 1),
+                                ('.github/a.yml', pin, 1)):
+            root = os.path.join(self.tmp, 'repo%d' % len(os.listdir(self.tmp)))
+            write(os.path.join(root, rel), line + '\n')
+            self.assertEqual(self.scan(os.path.basename(root))[0], want, (rel, line))
+
     def test_missing_folder_stops(self):
         code, out = self.scan('nosuchdir')
         self.assertEqual((code, out), (2, 'leak scan: not a folder: nosuchdir\n'))
