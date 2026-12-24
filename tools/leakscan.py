@@ -36,7 +36,7 @@ CHECKS = [
     ('phone number', re.compile(r'(?:wa\.me/|[?&]phone=|\btel:)\+?\d{8,15}')),
     # Numbers written with a plus and a country code, or in the US shape with a separator.
     ('phone number', re.compile(r'(?<![\w+])\+\d{1,3}[ .-]?(?:\(\d{1,4}\)|\d)[\d .-]{5,14}\d(?!\d)')),
-    ('phone number', re.compile(r'(?<![\w.#(-])(?:\(\d{3}\) ?|\d{3}[-. ])\d{3}[-. ]\d{4}(?![\w.-])')),
+    ('phone number', re.compile(r'(?<![\w.#(-])(?:1[-. ])?(?:\(\d{3}\) ?|\d{3}[-. ])\d{3}[-. ]\d{4}(?![\w.-])')),
     ('uuid', re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')),
     ('private link', re.compile(r'(docs|drive|sheets)\.google\.com/[^ )]*/d/[A-Za-z0-9_-]{10,}|/folders/[A-Za-z0-9_-]{10,}'
                                 r'|claude\.ai/(artifact|chat)/|trig_[A-Za-z0-9]+|/_blo[b]/'

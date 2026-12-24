@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The leak scan catches US and Canadian phone numbers that start with `1-`.
 - HEX refuses unsafe colours, fonts and names. A brand name can no longer add lines to a skill header.
 - HEX also refuses open brackets, mixed quotes and any value that loads a file.
 - HEX stops before the first write when an input file holds broken text.

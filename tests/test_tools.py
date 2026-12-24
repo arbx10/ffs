@@ -64,7 +64,7 @@ class LeakScan(Case):
     def test_more_phone_shapes(self):
         # A tilde splits each sample, so this file itself stays clean.
         for s in ('Call me on 999~99 888~88.', 'Ph.999~99888~88 today', 'https://wa.me/9199~9998~8888', '9199~9998~8888', 'tel:+1415~5552~671',
-                  '020~ 79~46 09~58'):
+                  '020~ 79~46 09~58', '1-416~-555-01~42', '1-800~-555-01~99'):
             write(os.path.join(self.tmp, 'a.md'), s.replace('~', '') + '\n')
             self.assertEqual(self.scan()[0], 1, s)
 
