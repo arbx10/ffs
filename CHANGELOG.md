@@ -42,6 +42,7 @@
 - The TTKL safety line is now a rule. The README names its contrast section plainly.
 - The README picture now says that HEX checks 19 colour pairs.
 - A line about Raj sits under "Made by" in the README. It comes from `about` in `credits.json`.
+- The places notice now names Canada. It leaves out Quebec.
 - The places notice now ends: This notice does not change the MIT licence. The zips in `dist/` are rebuilt.
 - The product is now RANG. The marketplace and the bundle plugin are now named `rang`.
 - An old `ffs` install keeps working. To switch, run `claude plugin marketplace remove ffs`, then install again.

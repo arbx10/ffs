@@ -81,20 +81,27 @@ class Credits(unittest.TestCase):
             self.assertNotIn('phone', text.lower())
 
     def test_places_notice(self):
-        """The places notice names the five places and never touches the licence text."""
+        """The places notice names the six places and never touches the licence text."""
         c = C.load()
         self.assertTrue(c['places'])
-        for place in ('India', 'USA', 'UK', 'EU', 'Singapore'):
+        for place in ('India', 'USA', 'UK', 'EU', 'Singapore', 'Canada'):
             self.assertIn(place, c['places'], place)
+        self.assertIn('We do not offer it for use in Quebec.', c['places'])
         self.assertIn('This notice does not change the MIT licence.', c['places'])
         self.assertNotIn(c['places'], read(os.path.join(ROOT, 'LICENSE')))
         self.assertIn('Permission is hereby granted, free of charge, to any person', read(os.path.join(ROOT, 'LICENSE')))
         self.assertIn(c['places'], read(os.path.join(ROOT, 'NOTICE.md')))
+        # Some copies are typed by hand, such as the one at the top of README.md.
+        for rel, n in (('README.md', 2), ('NOTICE.md', 1), ('CREDITS.md', 1), ('skills/fds/README.md', 1), ('skills/hex/README.md', 1),
+                       ('skills/hex/base/README.md', 1), ('skills/ttkl/README.md', 1)):
+            lines = [x for x in read(os.path.join(ROOT, rel)).splitlines() if 'Made for ' in x]
+            self.assertEqual([x.removeprefix('> ') for x in lines], [c['places']] * n, rel)
 
     def test_empty_places_drops(self):
         c = dict(C.load(), places='')
         for text in (C.render_credits(c), C.render_block(c)):
             self.assertNotIn('Singapore', text)
+            self.assertNotIn('Canada', text)
 
     def test_about_line(self):
         """A filled about line sits once in README.md, right under "Made by". CREDITS.md never carries it."""

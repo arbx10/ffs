@@ -17,7 +17,7 @@
   <img src="docs/assets/one-base-three-casts.png" alt="One base, any brand. The FDS base beside two forks made by HEX, each with its own colours and checked contrast." width="880">
 </p>
 
-> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+> Made for India, the USA, the UK, the EU, Singapore and Canada only. We do not offer it for use in any other place. We do not offer it for use in Quebec. This notice does not change the MIT licence.
 
 ## What FFS was, and why RANG
 
@@ -227,7 +227,7 @@ Raj is a pretty weird and goofy guy. Raj keeps trying different things: daydream
 
 Free and open source, under the MIT licence. See [CREDITS.md](CREDITS.md).
 
-Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+Made for India, the USA, the UK, the EU, Singapore and Canada only. We do not offer it for use in any other place. We do not offer it for use in Quebec. This notice does not change the MIT licence.
 <!-- credits:end -->
 
 ## Licence
