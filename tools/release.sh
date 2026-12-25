@@ -2,7 +2,7 @@
 # Release check for this repo. POSIX sh and python3. Nothing else.
 # 1. Every skill has a valid header, and is listed in the README and the marketplace file.
 # 2. HEX's base equals the FDS skill.   3. No Google font links. Tests pass. Leak scan is clean.
-# 5. Rebuild dist/<name>.zip and dist/<name>.skill.
+# 5. Rebuild dist/<name>.zip and dist/<name>.skill from the files in tools/ship.txt, then check each zip.
 # Usage: sh tools/release.sh            (run from the repo root)
 #        sh tools/release.sh --publish  (also fails while the OWNER placeholder remains)
 
@@ -45,4 +45,5 @@ if [ "$fail" -ne 0 ]; then
 fi
 
 python3 tools/pack.py
+python3 tools/pack.py --check
 echo "release: ok, $(ls dist/*.skill | wc -l | tr -d ' ') skills in dist/"
