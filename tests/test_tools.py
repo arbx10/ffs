@@ -1,6 +1,9 @@
 """Tests for the shell and Python tools. Standard library only."""
+import copy
+import io
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -37,12 +40,20 @@ class ThisRepo(Case):
         r = subprocess.run([sys.executable, 'tools/leakscan.py', '.'], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stdout), (0, 'leak scan: clean\n'))
 
+    def test_scan_reads_what_ships(self):
+        """The packer and the scan look at the same files."""
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        self.addCleanup(sys.path.remove, os.path.join(ROOT, 'tools'))
+        import leakscan
+        listed = [x for x in read(os.path.join(ROOT, 'tools', 'ship.txt')).splitlines() if x and x[0] != '#']
+        there = {rel.replace(os.sep, '/') for p, rel in leakscan.walk(os.path.join(ROOT, 'skills')) if not os.path.basename(rel).startswith('.')}
+        self.assertEqual(sorted(listed), sorted(there))
+
     def test_readme_test_count(self):
         n = sum(line.startswith('    def test_') for f in os.listdir(os.path.join(ROOT, 'tests')) if f.endswith('.py')
                 for line in read(os.path.join(ROOT, 'tests', f)).splitlines())
         text = read(os.path.join(ROOT, 'README.md'))
         self.assertEqual(text.count('%d tests' % n), 2, 'the README should say %d tests, twice' % n)
-
 
     def test_actions_are_pinned(self):
         lines = [x for x in read(os.path.join(ROOT, '.github', 'workflows', 'check.yml')).splitlines() if 'uses:' in x]
@@ -68,6 +79,46 @@ class LeakScan(Case):
             write(os.path.join(self.tmp, 'a.md'), s.replace('~', '') + '\n')
             self.assertEqual(self.scan()[0], 1, s)
 
+    def hits(self, samples, want):
+        # A tilde splits each sample, so this file itself stays clean.
+        for s in samples:
+            write(os.path.join(self.tmp, 'a.md'), 'x ' + s.replace('~', '') + ' y\n')
+            self.assertEqual(self.scan()[0], want, ascii(s))
+
+    def test_odd_spaces_and_hyphens(self):
+        gaps = ('\u00a0', '\u2009', '\u202f', '\u3000', '\u200b', '\u00ad', '\u2060', '\u2028', ' \u00a0 ', '&nbsp;', '&#160;', '&#xA0;', '&thinsp;', '&amp;nbsp;', '&shy;', '<wbr>')
+        self.hits(['999~99%s888~88' % g for g in gaps], 1)
+        self.hits(['+1%s415~%s555%s26~71' % (g, g, g) for g in gaps[:4]], 1)
+        self.hits(['415~%s555~%s2671' % (h, h) for h in ('\u2010', '\u2011', '\u2013', '\u2212', '\uff0d', '&#8209;', '&#45;', '&ndash;')], 1)
+        self.hits(('\uff19\uff18\uff17\uff16\uff15~\uff14\uff13\uff12\uff11\uff10', '\u096f\u096e\u096d\u096c\u096b \u096a\u0969\u0968\u0967\u0966'), 1)
+        self.hits(('jane.doe&#64;~example.com', 'jane.doe&commat;~example.com', 'jane.doe\u200b~@example.com', 'jane.doe\uff20~example.com', 'jane.doe\\~@example.com'), 1)
+
+    def test_link_targets_are_read(self):
+        self.hits(('[a](tel:%2B1415~5552671)', '[a](tel:9123-~4567)', '[a](sms:+65 9123 ~4567)', '<a href="mailto:jane.doe%40~example.com">', '[a]: mailto:jane%2Edoe%40~example.com',
+                   '[a](https://api.whatsapp.com/send?phone=%2B9199~99988888)', '[a](https://docs.google.com%2Fdocument%2Fd%2F1abc~defghijk)'), 1)
+
+    def test_private_word_odd_space(self):
+        words = os.path.join(self.tmp, 'words.txt')
+        write(words, 'Project Zebra\n')
+        write(os.path.join(self.tmp, 'repo', 'a.md'), 'the Project\u00a0Zebra deal\n')
+        self.assertEqual(self.scan('repo', DENYLIST=words)[0], 1)
+
+    def test_typeset_text_passes(self):
+        self.hits(('2019\u20132024, 10\u201315 px, 1080\u00a0by\u00a01920', '50&nbsp;000 to 75&nbsp;000', '\u20b91,20,000 \u2013 \u20b92,55,000', '2026\u201112\u201123', '12.36:1 \u2013 4.50:1 \u2022 #112233',
+                   'width: 50%25; url(%23grad)', '"%-14s %02d %5d%%"', 'https://example.org/a%20b?x=1%2C2', '12345\t67890'), 0)
+
+    def test_text_named_as_picture(self):
+        write(os.path.join(self.tmp, 'a.png'), 'jane.doe~@example.com\n'.replace('~', ''))
+        self.assertEqual(self.scan()[0], 1)
+
+    def test_python_cache(self):
+        write(os.path.join(self.tmp, '__pycache__', 'a.md'), 'jane.doe~@example.com\n'.replace('~', ''))
+        self.assertEqual(self.scan()[0], 1)
+        os.remove(os.path.join(self.tmp, '__pycache__', 'a.md'))
+        with open(os.path.join(self.tmp, '__pycache__', 'a.pyc'), 'wb') as f:
+            f.write(b'\0')
+        self.assertEqual(self.scan()[0], 0)
+
     def test_keys_and_links(self):
         for s in ('AKIA~IOSFODNN7EXAMPLE', '-----BEGIN ~PRIVATE KEY-----', 'ABC~PE1234F', 'https://hooks.slack~.com/services/T0/B0/x',
                   'https://www.figma~.com/design/AbCdEfGhIjKl/x', 'https://www.dropbox~.com/scl/x'):
@@ -92,7 +143,7 @@ class LeakScan(Case):
         self.assertEqual((code, 'cannot read' in out), (1, True))
 
     def test_long_line_stays_quick(self):
-        write(os.path.join(self.tmp, 'a.md'), 'a.' * 40000 + '\n')
+        write(os.path.join(self.tmp, 'a.md'), 'a.' * 40000 + '\n' + ' ' * 200000 + '\u00a0\n')
         start = time.monotonic()
         self.assertEqual(self.scan()[0], 0)
         self.assertLess(time.monotonic() - start, 4)
@@ -153,10 +204,14 @@ class LeakScan(Case):
 class Pack(Case):
     def setUp(self):
         super().setUp()
-        for rel in ('tools/pack.py', 'CREDITS.md', 'LICENSE'):
+        for rel in ('tools/pack.py', 'tools/leakscan.py', 'CREDITS.md', 'LICENSE'):
             os.makedirs(os.path.dirname(os.path.join(self.tmp, rel)), exist_ok=True)
             shutil.copy(os.path.join(ROOT, rel), os.path.join(self.tmp, rel))
         write(os.path.join(self.tmp, 'skills', 'one', 'SKILL.md'), '# one\n')
+        self.ship('one/SKILL.md')
+
+    def ship(self, *paths):
+        write(os.path.join(self.tmp, 'tools', 'ship.txt'), '# a note\n' + ''.join(p + '\n' for p in paths))
 
     def pack(self, *args):
         return self.run_tool(sys.executable, 'tools/pack.py', *args)
@@ -181,6 +236,7 @@ class Pack(Case):
     def test_check_finds_a_lone_zip(self):
         self.assertEqual(self.pack()[0], 0)
         shutil.move(os.path.join(self.tmp, 'skills', 'one'), os.path.join(self.tmp, 'skills', 'two'))
+        self.ship('two/SKILL.md')
         code, out = self.pack('--check')
         self.assertEqual(code, 1)
         self.assertIn('dist/one.zip has no skill', out)
@@ -201,6 +257,64 @@ class Pack(Case):
             self.assertEqual((code, out.count('\n')), (2, 1), args)
             self.assertTrue(out.startswith('usage: '), args)
             self.assertFalse(os.path.exists(os.path.join(self.tmp, 'dist')), args)
+
+    def test_only_listed_files_ship(self):
+        for rel in ('node_modules/x/a.md', 'PRIVATE.md', 'SKILL.md~', 'SKILL.md.bak', '#SKILL.md#', 'notes.txt', '__pycache__/a.md', 'a\nb'):
+            p = os.path.join(self.tmp, 'skills', 'one', rel)
+            write(p, 'x\n')
+            for args in ((), ('--check',)):
+                code, out = self.pack(*args)
+                self.assertEqual((code, 'not in ' + os.path.join('tools', 'ship.txt') in out), (1, True), rel)
+                self.assertIn('  one/' + rel.replace('\n', '\\n') + '\n', out)
+            self.assertFalse(os.path.exists(os.path.join(self.tmp, 'dist')), rel)
+            os.remove(p)
+        write(os.path.join(self.tmp, 'skills', 'one', '__pycache__', 'a.pyc'), 'x')
+        self.assertEqual(self.pack()[0], 0)
+
+    def test_bad_list_stops(self):
+        write(os.path.join(self.tmp, 'skills', 'one', 'node_modules', 'a.md'), 'x\n')
+        for paths, why in ((('one/SKILL.md', '../LICENSE'), 'not plain paths'), (('one/SKILL.md', 'one/../../x'), 'not plain paths'), (('one/SKILL.md', '/etc/x'), 'not plain paths'),
+                           (('one/SKILL.md', 'one/.env'), 'not plain paths'), (('one/SKILL.md', 'one/SKILL.md'), 'twice'), (('one/SKILL.md', 'one/node_modules/a.md', 'one/gone.md'), 'but not in skills/'),
+                           (('one/SKILL.md', 'one/node_modules/a.md'), 'scan does not read'), (('one/SKILL.md', 'one/node_modules/a.md', 'two/SKILL.md'), 'their skill is not')):
+            self.ship(*paths)
+            code, out = self.pack()
+            self.assertEqual((code, why in out), (1, True), (paths, out))
+        os.remove(os.path.join(self.tmp, 'tools', 'ship.txt'))
+        self.assertIn('ship.txt is missing', self.pack()[1])
+
+    def test_check_finds_an_odd_zip(self):
+        """Each zip here unpacks to the right files, and still holds something the packer never writes."""
+        self.assertEqual(self.pack()[0], 0)
+        path = os.path.join(self.tmp, 'dist', 'one.zip')
+        with open(path, 'rb') as f:
+            good = f.read()
+        with zipfile.ZipFile(path) as z:
+            items = [(i, z.read(i)) for i in z.infolist()]
+
+        def build(note=b'', **odd):
+            with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+                for i, data in items:
+                    j = copy.copy(i)
+                    for k, v in odd.items():
+                        setattr(j, k, v)
+                    z.writestr(j, data)
+                z.comment = note
+            with open(path, 'rb') as f:
+                return f.read()
+        self.assertEqual(self.pack('--check')[0], (build() and 0))
+        extra = io.BytesIO()
+        with zipfile.ZipFile(extra, 'w') as z:
+            z.writestr('one/hidden.md', 'secret')
+        hidden = extra.getvalue()[:extra.getvalue().index(b'PK\x01\x02')]
+        at, end = good.index(b'PK\x01\x02'), good.index(b'PK\x05\x06')
+        middle = good[:at] + hidden + good[at:end + 16] + struct.pack('<L', at + len(hidden)) + good[end + 20:]
+        for what, raw in (('zip comment', build(b'jane')), ('entry comment', build(comment=b'jane')), ('setuid', build(external_attr=0o104755 << 16)),
+                          ('link', build(external_attr=0o120777 << 16)), ('no mode', build(external_attr=0)), ('extra field', build(extra=b'\x99\x99\x04\x00jane')),
+                          ('date', build(date_time=(2020, 1, 1, 0, 0, 0))), ('entry in front', hidden + good), ('unlisted entry', middle), ('tail', good + b'jane'), ('no zip', b'jane')):
+            with open(path, 'wb') as f:
+                f.write(raw)
+            code, out = self.pack('--check')
+            self.assertEqual((code, 'one.zip is out of step' in out, 'Traceback' in out), (1, True, False), (what, out))
 
     def test_links_are_refused(self):
         write(os.path.join(self.tmp, 'private.txt'), 'secret\n')

@@ -7,6 +7,7 @@ This repository holds three Agent Skills. Each lives in `skills/<name>/` with a 
 - `skills/fds` is the base design system. `skills/hex/base` is a copy of it.
 - Never edit `skills/hex/base` by hand. Edit `skills/fds`, then run `sh tools/sync-base.sh`.
 - `tokens.css` and `sampler.html` are generated. The sync script rebuilds them.
+- `tools/ship.txt` lists every file that ships. A new file under `skills/` needs a line there.
 - `examples/tara` is generated from its `decisions.json`. A test checks that it still matches.
 
 ## Commands
