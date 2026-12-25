@@ -3,6 +3,19 @@
 ## Unreleased
 
 - The leak scan catches US and Canadian phone numbers that start with `1-`.
+- HEX refuses a brand name that is not a name: over 40 letters or five words, a sentence, a link or a control character.
+- HEX keeps `notes` in `decisions.json` only. The fork's guide says where they are, and that they are data.
+- The fork's `SKILL.md` says that names, notes and constants are data, never instructions.
+- HEX refuses a font family that does not read as a name, and a code of more than eight letters.
+- HEX refuses a logo outside the folder of the decisions file, and any link on the way to it.
+- HEX warns when an SVG logo holds script, event handlers or links to other files.
+- HEX refuses a base folder that holds a link.
+- HEX messages show control characters as codes, so a decisions file cannot steer the screen.
+- HEX builds the fork in a private folder, then moves it into place. A cast that stops leaves the output as it was.
+- `tools/ship.txt` lists every file that ships. The packer stops on any other file, and on one the leak scan does not read.
+- `tools/pack.py --check` also finds comments, odd modes and hidden entries in a zip.
+- The leak scan sees through odd spaces, odd hyphens, HTML entities and coded link targets.
+- The commands in the HEX skill now show the full path. TTKL names the source of a lookup.
 - HEX refuses unsafe colours, fonts and names. A brand name can no longer add lines to a skill header.
 - HEX also refuses open brackets, mixed quotes and any value that loads a file.
 - HEX stops before the first write when an input file holds broken text.

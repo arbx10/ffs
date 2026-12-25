@@ -159,7 +159,7 @@ skills/        three skills, one folder each
 examples/      a worked example you can rebuild
 templates/     a blank skill to start from
 tools/         release, leak scan, packing and helpers
-tests/         120 tests, standard library only
+tests/         147 tests, standard library only
 docs/          two builds, adding a skill
 ```
 
@@ -190,7 +190,7 @@ This repository is meant to be forked. Change the colours. Change the name. Ship
 
 ## Tested
 
-- 120 tests cover colour maths, the fork maker, hostile input, fonts, tools and credits.
+- 147 tests cover colour maths, the fork maker, hostile input, fonts, tools and credits.
 - HEX was back-tested against two brand systems that people had built by hand.
 - Both forks matched the hand-built systems on every colour token.
 - In one of them HEX derived the same link colour the designers had chosen.

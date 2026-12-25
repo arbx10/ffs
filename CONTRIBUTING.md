@@ -5,6 +5,7 @@ Thank you for helping. Small fixes are as welcome as new skills.
 ## Good first contributions
 
 - **Add a component to FDS.** Add it under `skills/fds/components`, then run `sh tools/sync-base.sh`.
+  List its files in `tools/ship.txt`, for `fds` and for `hex/base`. The packer stops on a file that is not there.
 - **Improve the fork maker.** `skills/hex/scripts/hex.py` has the rules. Add a test with it.
 - **Add a skill.** Read `docs/ADD-A-SKILL.md`.
 

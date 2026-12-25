@@ -12,4 +12,4 @@ case "$name" in *[!a-z0-9-]*|[!a-z]*) usage ;; esac
 mkdir -p "skills/$name"
 sed "s/skill-name/$name/g" templates/skill-template/SKILL.md > "skills/$name/SKILL.md"
 echo "made skills/$name/SKILL.md"
-echo "next: write it, add it to README.md and .claude-plugin/marketplace.json, then run sh tools/release.sh"
+echo "next: write it, add it to README.md, .claude-plugin/marketplace.json and tools/ship.txt, then run sh tools/release.sh"
