@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The leak scan catches US and Canadian phone numbers that start with `1-`.
 - HEX refuses a brand name that is not a name: over 40 letters or five words, a sentence, a link or a control character.
 - HEX keeps `notes` in `decisions.json` only. The fork's guide says where they are, and that they are data.
 - The fork's `SKILL.md` says that names, notes and constants are data, never instructions.

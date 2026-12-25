@@ -60,7 +60,8 @@ You can also build the zips yourself. `sh tools/release.sh` writes them to `dist
 /plugin install ttkl --marketplace arbx10/ffs
 ```
 
-The first line installs all three skills at once. On an older version, add the marketplace first:
+The first line installs all three skills at once. Use that line, or the single skill lines, not both.
+On an older version, add the marketplace first:
 
 ```
 /plugin marketplace add arbx10/ffs
