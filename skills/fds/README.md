@@ -2,7 +2,7 @@
 
 > Made for India, the USA, the UK, the EU, Singapore and Canada only. We do not offer it for use in any other place. We do not offer it for use in Quebec. This notice does not change the MIT licence.
 
-Short name: FDS. It is the base design system behind Fav Star.
+Short name: FDS. It is the base design system behind Favstar.
 
 Fork it to make your own. The HEX skill does that in one command.
 
@@ -18,9 +18,9 @@ Fork it to make your own. The HEX skill does that in one command.
 
 ## Where the values come from
 
-FDS merges two older Fav Star systems, named Classic and Brand.
+FDS merges two older Favstar systems, named Classic and Brand.
 
-- Classic is the look of the old Fav Star site. It was read from captures of 2012 and 2016.
+- Classic is the look of the old Favstar site. It was read from captures of 2012 and 2016.
 - Brand is the 2026 system: navy, gold and large type.
 - Where both define a role, the Classic value wins.
 - Where only Brand defines a role, the Brand value stays.
