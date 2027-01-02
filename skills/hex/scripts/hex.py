@@ -253,8 +253,8 @@ PAIRS = [
     ('paper-label', 'paper', 4.5, 'clipping label'),
     ('rule', 'surface', RULE, 'rules and chart bars on cards, not text'),
     ('rule', 'page-bg', RULE, 'rules on the page ground, not text'),
-    ('muted', 'surface', 4.5, 'captions on cards'),
-    ('muted', 'page-bg', 4.5, 'footers and captions on the page ground'),
+    ('muted', 'surface', 4.5, 'quiet marks on cards'),
+    ('muted', 'page-bg', 4.5, 'quiet marks on the page ground'),
 ]
 
 
@@ -356,7 +356,7 @@ SAMPLER = """<!doctype html>
   .hero h1 { margin: 0; font-size: 84px; line-height: .95; letter-spacing: -.02em; }
   .hero p { margin: 14px 0 0; font-size: 24px; }
   .body { padding: 40px 64px 0; }
-  .eyebrow { color: var(--link); font-size: 18px; letter-spacing: 4px; text-transform: uppercase; margin: 0 0 10px; }
+  .eyebrow { display: inline-block; background: var(--surface); border-radius: var(--radius-slide); padding: 6px 16px; color: var(--link); font-size: 24px; letter-spacing: 4px; text-transform: uppercase; margin: 0 0 14px; }
   h2 { margin: 0 0 8px; font-size: 44px; line-height: 1.1; }
   .lead { margin: 0 0 28px; font-size: 24px; color: var(--text); }
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-bottom: 32px; }
@@ -369,7 +369,7 @@ SAMPLER = """<!doctype html>
   .card p { margin: 12px 0 0; }
   .card a { color: var(--link); font-weight: 700; }
   .chip { display: inline-block; background: var(--rule); color: var(--on-rule); border-radius: var(--radius-pill); padding: 6px 18px; font-weight: 700; font-size: 18px; }
-  .quiet { color: var(--muted); }
+  .quiet { color: var(--ink); }
   .band { background: var(--band); border-radius: var(--radius-slide); padding: 20px 32px; display: flex; gap: 24px; align-items: center; font-size: 22px; }
   .band b { color: var(--band-label); white-space: nowrap; }
   .band span { color: var(--band-text); }

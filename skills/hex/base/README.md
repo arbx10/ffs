@@ -40,7 +40,7 @@ Token notes say "From Classic" or "From Brand" for that reason.
 - Paint grounds with `page-bg`, alias `bg`. Paint cards with `surface`.
 - Set titles and body in `ink`, alias `text`. Set page headings in `heading`.
 - Set links, eyebrows and step numbers in `link`.
-- Set captions, handles and footers in `muted`. Never use it for essential text: use `ink` there.
+- Set captions, handles and footers in `ink`. Keep `muted` for decoration, never for text.
 - Draw rules, chart bars, chips and focus rings in `rule`.
 - Spend `accent` once per slide: the top stat, rank one or the cover rule. A band label comes first if there is one.
 - Put text on the accent in `on-accent`. Never set accent text on white.
@@ -53,8 +53,8 @@ Token notes say "From Classic" or "From Brand" for that reason.
 Classic colours win, so some Classic failures carry over. They are kept and flagged.
 
 - `link` on `surface` is about 3.2 to 1. It fails 4.5 to 1 for body text.
-- `link` on `page-bg` is lower still. Prefer `surface` behind eyebrows.
-- `muted` is about 2.1 to 1 on `surface` and 1.6 to 1 on `page-bg`. Use it for decoration only.
+- `link` on `page-bg` is lower still. Set eyebrows on `surface`, at 24px or larger.
+- `muted` is about 2.1 to 1 on `surface` and 1.6 to 1 on `page-bg`. Use it for decoration only, never for text.
 - `heading` is about 4.4 to 1 on `page-bg`. Use it there at 24px or larger.
 - White on `hero` is about 3.2 to 1. Hero text must be 24px or larger.
 

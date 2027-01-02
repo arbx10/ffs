@@ -7,6 +7,8 @@
 - HEX refuses a colour word that is not a CSS colour name. It also takes `transparent` and `currentcolor`.
 - A fork's guide lists each changed font. A fork that changes only fonts no longer says it equals the base.
 - The SVG logo check uses a short list of drawing parts. HEX warns on anything else, and names it.
+- The FDS sampler and previews set no text in a pair that fails. Captions and footers use `ink`.
+- Eyebrows there sit on `surface` at 24px. The colour tokens keep their values.
 - The brand name reads "Favstar", one word, in the guides, the token notes and the marketplace file.
 - The leak scan catches US and Canadian phone numbers that start with `1-`.
 - HEX refuses a brand name that is not a name: over 40 letters or five words, a sentence, a link or a control character.
@@ -62,7 +64,7 @@
 - HEX adds a brand constant only when the user names one.
 - HEX says that a weak `rule` leaves focus rings weak too.
 - TTKL keeps its answer shape when it holds a risky step.
-- The Eyebrow guide names `surface` as the better ground.
+- The Eyebrow guide asks for `surface` as the ground.
 - The skill guides now say more plainly what `--strict`, wiping and "Unchecked: nothing" mean.
 - The TTKL safety line is now a rule. The README names its contrast section plainly.
 - The README picture now says that HEX checks 19 colour pairs.

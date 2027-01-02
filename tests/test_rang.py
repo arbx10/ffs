@@ -137,6 +137,33 @@ class Repo(unittest.TestCase):
         for d in sorted(os.listdir(os.path.join(BASE, 'components'))):
             self.assertNotRegex(read(os.path.join(BASE, 'components', d, 'preview.html')), r'[ {;]color: var\(--accent\)', d)
 
+    def test_pages_set_text_that_can_be_read(self):
+        """Each text colour of a shipped page against its ground: 4.5 to 1, or 3 to 1 for large text. People copy these pages."""
+        ground_of = {'on-rule': 'rule', 'on-accent': 'accent', 'on-hero': 'hero', 'band-text': 'band', 'band-label': 'band',
+                     'paper-ink': 'paper', 'paper-text': 'paper', 'paper-label': 'paper'}
+        ex, seen = os.path.join(ROOT, 'examples', 'tara'), 0
+        pages = [(os.path.join(BASE, 'components', d, 'preview.html'), BASE) for d in sorted(os.listdir(os.path.join(BASE, 'components')))]
+        for page, home in pages + [(os.path.join(BASE, 'sampler.html'), BASE), (os.path.join(ex, 'sampler.html'), ex)]:
+            cmap = H.colour_map(H.load_tokens(home))
+            text = read(page)
+            on_card = 'background: var(--surface)' in (re.search(r'\.stack \{.*', text) or [''])[0]
+            for sel, body in re.findall(r'([^{}\n]+?) *\{([^{}]*)\}', text):
+                m = re.search(r'(?<![\w-])color: var\(--([a-z-]+)', body)
+                if not m:
+                    continue
+                name = m.group(1)
+                own = re.search(r'background: var\(--([a-z-]+)\)', body)
+                if name == 'on-hero' and name not in cmap:
+                    name = 'surface'
+                grounds = [own.group(1)] if own else [ground_of[name]] if name in ground_of else ['surface'] if sel.strip().startswith('.card ') or on_card else ['surface', 'page-bg']
+                size = re.search(r'font-size: ([\d.]+)px', body)
+                # A type class of the deck starts at 24px. The link in a card is bold at 20px.
+                large = (size and float(size.group(1)) >= 24) or 'deck-' in text or 'font-weight: 700' in body or sel.strip() == '.hero'
+                for g in grounds:
+                    seen += 1
+                    self.assertGreaterEqual(H.contrast(H.rgb_of(cmap, name), H.rgb_of(cmap, g)), 3.0 if large else 4.5, (page, sel.strip(), name, g))
+        self.assertGreater(seen, 40)
+
     def test_previews_block_scripts(self):
         m = re.search(r'<meta http-equiv="Content-Security-Policy".*?>\n', H.SAMPLER).group(0)
         self.assertIn("script-src 'none'", m)
