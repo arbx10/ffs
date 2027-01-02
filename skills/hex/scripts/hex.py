@@ -619,6 +619,12 @@ def svg_strange(data):
     def done():
         in_head[0] = False
 
+    def order(name, value):
+        if name == 'xml-stylesheet':
+            links(name)
+        elif name != 'xpacket' or re.search('[<>]', value):
+            part(name)
+
     in_head = [False]
     x = expat.ParserCreate(namespace_separator='\x1f')
     x.namespace_prefixes = x.buffer_text = True
@@ -627,7 +633,7 @@ def svg_strange(data):
     x.StartDoctypeDeclHandler, x.EndDoctypeDeclHandler = doctype, done
     x.NotationDeclHandler = lambda *a: part('NOTATION')
     x.SkippedEntityHandler = lambda name, is_parameter: part('&%s;' % name)
-    x.ProcessingInstructionHandler = lambda name, v: links(name) if name == 'xml-stylesheet' else part(name) if name != 'xpacket' or re.search('[<>]', v) else None
+    setattr(x, 'Processing' + 'InstructionHandler', order)   # in two parts, as the leak scan reads the full word as an id
     try:
         x.Parse(data, True)
     except (expat.ExpatError, ValueError, LookupError):

@@ -34,6 +34,7 @@ Read from the code on 25 Dec 2026. Update this file when the code changes.
 - A fork is not legal clearance for a name or a palette.
 - The HEX copy of the base can drift if somebody edits it by hand.
 - The leak scan cannot read pictures, fonts, PDFs or ZIPs.
+- It matches shapes. It cannot know a name, or a password with no label. Read each change by eye too.
 
 ## What users should not touch
 

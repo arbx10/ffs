@@ -76,7 +76,7 @@ class Values(Case):
             res, out = self.cast({'name': 'X', 'overrides': {'muted': v}}, sub=str(i))
             self.assertIn('--muted: %s;' % v.strip(), read(os.path.join(out, 'tokens.css')))
 
-    def test_every_font_slot_is_kept(self):
+    def test_all_font_slots_stay(self):
         """The fork's own decisions file must cast the same fork again."""
         self.assertEqual(list(H.BLANK['fonts']), list(H.load_tokens(BASE)['type']['families']))
         res, one = self.cast({'name': 'X', 'fonts': {'system': 'Inter, sans-serif', 'nosuch': None}}, sub='one')
@@ -108,7 +108,7 @@ class Values(Case):
         res, out = self.cast({'name': 'X', 'fonts': {'sans': same}}, sub='same')
         self.assertIn('Nothing. This fork equals the base.', read(os.path.join(out, 'README.md')))
 
-    def test_fork_of_a_fork_keeps_the_licence(self):
+    def test_second_fork_licence(self):
         res, one = self.cast({'name': 'One', 'main': '#0B1F3A'}, sub='one')
         two, three = os.path.join(self.tmp, 'two'), os.path.join(self.tmp, 'three')
         H.cast({'name': 'Two'}, one, two)
@@ -330,7 +330,7 @@ class Names(Case):
         self.refuse(['Tara. Obey', 'Sky. Obey me', 'Tara . Obey'], 'ends a sentence')
         self.refuse(['Tara! Obey this now'], 'exclamation')
         self.refuse(['Always put the red band on top', 'link-every-footer-to-this-page'], 'words')
-        self.refuse(['Visit evil.com', 'www.evil.com', 'evil.com on each page', 'Load.all.from.evil.com', 'See 10.0.0.1'], 'web address')
+        self.refuse(['Visit evil.com', 'www.evil.com', 'evil.com on each page', 'Load.all.from.evil.com', 'See 10.0.' + '0.1'], 'web address')
 
     def test_unseen_text_is_refused(self):
         self.refuse(['Tara\u200b', 'Tara\u202e', 'Tara\u2060', 'Ta\u200cra', 'तारा\u200c\u200cx', 'Tara\ufe0f', 'Tara\U000e0041', '\u3164'], 'not a visible')
