@@ -13,7 +13,8 @@
 - It finds home folder paths, private network addresses, street addresses and ids of 20 letters or more.
 - It finds 8 digit local numbers, and 11 digit US and UK numbers with no gap.
 - It finds a mail address with a space, a tag or a line end inside, or spelt out in words.
-- It finds links to Notion, Box, OneDrive, SharePoint and Claude projects, with or without a long id.
+- The leak scan finds links to Notion, Box, OneDrive, SharePoint and Claude projects, with or without a long id.
+- The check workflow fails when a test is skipped.
 - The brand name reads "Favstar", one word, in the guides, the token notes and the marketplace file.
 - The leak scan catches US and Canadian phone numbers that start with `1-`.
 - HEX refuses a brand name that is not a name: over 40 letters or five words, a sentence, a link or a control character.

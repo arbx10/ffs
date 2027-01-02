@@ -373,6 +373,15 @@ class Pack(Case):
 
 
 class Shell(Case):
+    def test_skip_stops_workflow(self):
+        self.assertIn('NO_SKIPS: "1"\n        run: sh tools/release.sh', read(os.path.join(ROOT, '.github', 'workflows', 'check.yml')))
+        repo = os.path.join(self.tmp, 'repo')
+        shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns('.git', 'dist', 'tests', '__pycache__'))
+        write(os.path.join(repo, 'tests', 'test_one.py'), 'import unittest\n\n\nclass One(unittest.TestCase):\n    @unittest.skip("x")\n    def test_one(self):\n        pass\n')
+        for strict, want in (('1', 1), ('', 0)):
+            r = subprocess.run(['sh', 'tools/release.sh'], cwd=repo, capture_output=True, text=True, env=dict(os.environ, NO_SKIPS=strict))
+            self.assertEqual((r.returncode, 'A TEST WAS SKIPPED' in r.stdout), (want, bool(want)), r.stdout + r.stderr)
+
     def test_set_home(self):
         shutil.copytree(os.path.join(ROOT, 'tools'), os.path.join(self.tmp, 'tools'))
         readme = os.path.join(self.tmp, 'README.md')

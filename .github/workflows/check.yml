@@ -19,5 +19,7 @@ jobs:
           python-version: "3.x"
       - name: Zips match their source
         run: python3 tools/pack.py --check
-      - name: Release check
+      - name: Release check, no test skipped
+        env:
+          NO_SKIPS: "1"
         run: sh tools/release.sh
