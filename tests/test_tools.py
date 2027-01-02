@@ -2,7 +2,9 @@
 import copy
 import io
 import os
+import random
 import shutil
+import string
 import struct
 import subprocess
 import sys
@@ -89,6 +91,9 @@ class LeakScan(Case):
         self.hits(('41~11 1111 1111 1111', '4111-~1111-~1111-1111', '411~1111~1111~11111', '3782 82~2463 10005', '1234 ~5678 ~9012~ 3456', '5555\u00a0~5555\u00a05555\u00a0~4444', '2345 ~6789 ~0123', '234567~890123', '123-~45-6789',
                    'SSN 1234~56789', 'AB123~456C', 'ab 12 34 ~56 c', 'S1234~567D', 's1234~567d', 'abcpe~1234f', 'Abcpe~1234F', 'abcpe ~1234 f'), 1)
 
+    def test_spaced_uk_id(self):
+        self.hits(('AB 1234~56 C', 'AB-1234~56-C', 'ab 1234~56 c', 'AB 12 34 ~56 C', 'AB1234~56C'), 1)
+
     def test_local_numbers(self):
         self.hits(('1415~5552671', '0794~6095800', '912~3 4567', '912~34567', 'call 912~3-4567', 'tel 20~00 2010', '9876~5.43210'), 1)
 
@@ -98,6 +103,30 @@ class LeakScan(Case):
                    '--pass~word hunter2', 'a1b2c3d4e5f6g7~h8i9j0k1l2m3n'), 1)
         write(os.path.join(self.tmp, 'a.md'), 'Pass~word: swordfish\n'.replace('~', ''))
         self.assertEqual(self.scan()[0], 1)
+
+        self.hits(('**Pass~word:** hunter2', '- **Pass~word:** `hunter2`', '__Pass~word:__ hunter2', '*Pass~word:* hunter2', '<b>Pass~word:</b> hunter2', '<b>Pass~word:</b> <code>hunter2</code>', 'Server=x;Pass~word=hunter2;', 'pass~word == "hunter2"'), 1)
+
+    def test_stand_ins_are_narrow(self):
+        self.hits(('pass~word="$ecret99"', 'pass~word="p@$$w0rd"', 'pass~word=$ecret99', '--pass~word $ecret99', 'pass~word: (hunter2)', 'pass~word: [hunter2]', 'pass~word={hunter2}', 'pass~word=%hunter2', 'pass~word=$PASSWORDhunter2'), 1)
+        self.hits(('password=$PASSWORD', '--password "$PASSWORD"', 'password="${X}"', 'password: <password>', '**Password:** `<password>`', 'password: {{ x }}', 'password=%PASSWORD%', 'f"password={password}"', 'password=$(cat x)', 'password = $password;',
+                   'password = getpass()', 'password: (optional)', 'password: (see below)', 'password: {type: String}', '<label>Password:</label> <input type="password">', 'API_KEY=<key> here', '`PASSWORD=` values', '**Password:** keep it safe'), 0)
+
+    def test_random_ids_are_found(self):
+        self.hits(('AbCdEfGhIjKl~MnOpQrStUvWxYz1', 'aKdXmQwZrTbN~cVsLpJhG4fYe7Ru'), 1)
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        self.addCleanup(sys.path.remove, os.path.join(ROOT, 'tools'))
+        from leakscan import is_short_id
+        r = random.Random(1)
+        for size in range(20, 28):
+            missed = sum(not is_short_id(''.join(r.choices(string.ascii_letters + string.digits, k=size))) for _ in range(2000))
+            self.assertLess(missed, 60, size)   # under 3 in 100
+        self.hits(('getElementsByTagNameNS2', 'XMLHttpRequestUpload2'), 0)
+
+    def test_code_and_prose_pass(self):
+        self.hits(('The 2 Google Drive folders', '1 Hard Drive', '5 Easy Steps Close', 'if password == confirm:', 'if (password === confirmPassword) {', 'let password = userPassword;', 'const redactPassword = (value, other) => {',
+                   'see /home/index.html', '"/home/about"', 'href="/home/about/"', 'look at example dot com', 'Ticket 48291736', 'up to 250000 a year'), 0)
+        # Close to those, yet private.
+        self.hits(('12 Pa~rk Drive', '5 Oa~k Close', '"/ho~me/asha"', '/ho~me/asha.html/x', 'jane ~at example dot com', 'Call ticket line 9123~4567', 'pass~word = swordfish;'), 1)
 
     def test_homes_and_networks(self):
         self.hits(('/ho~me/asha/notes', 'see /ho~me/asha.', 'file:///ho~me/asha/x', '/Us~ers/asha/x', 'C:\\Us~ers\\Asha', 'C:\\\\Us~ers\\\\Asha\\\\x', 'c:/us~ers/asha', '/mnt/c/Us~ers/asha', '192.168~.1.20', 'http://10.1~.2.3:80/x', '172.16~.5.4',

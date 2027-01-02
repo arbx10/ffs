@@ -10,10 +10,14 @@
 - The FDS sampler and previews set no text in a pair that fails. Captions and footers use `ink`.
 - Eyebrows there sit on `surface` at 24px. The colour tokens keep their values.
 - The leak scan finds short keys, labelled passwords, web tokens and card numbers.
-- It finds more ID shapes, home folder paths, private network addresses and street addresses.
-- It finds mixed ids from 20 characters up.
+- It finds more ID shapes, and street addresses.
+- It finds home folder paths and private network addresses.
+- It finds most mixed ids from 20 characters up. `SCOPE.md` gives the share it misses.
+- It reads a password label in bold, with the colon inside or outside.
+- It lets real stand-ins such as `$PASSWORD` pass. A password that only starts with `$` is found.
 - It finds 8 digit local numbers. It finds 11 digit US and UK numbers with no gap.
-- It finds a mail address with a space, a tag or a line end inside.
+- It finds a mail address with a space or a tag inside.
+- It finds one cut by a line end.
 - It also finds one spelt out in words.
 - It finds links to Notion, Box, OneDrive, SharePoint and Claude projects.
 - The check workflow fails when a test is skipped.

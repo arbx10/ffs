@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 """Leak scan for a public skills repo. Python 3 standard library only.
 
-It flags mail addresses, phone numbers, card and ID numbers, uuids, private links, keys, passwords and long ids.
-It also flags home folder paths, private network addresses and street addresses in the usual English shape.
+It flags mail addresses, phone numbers, card numbers and ID numbers.
+It flags uuids, private links, keys, passwords and long ids.
+It flags home folder paths and private network addresses.
+It flags street addresses in the usual English shape.
 It reads file names too. It cannot read pictures, fonts, PDFs or zips.
-It reads each line twice: as typed, and as a reader sees it. So an odd space, an odd hyphen, an HTML entity
-or a coded link target hides nothing.
-It cannot know a name, a password with no label, or an address in another shape. Read your own text too.
+It reads each line twice: as typed, and as a reader sees it.
+So an odd space, an odd hyphen or an HTML entity hides nothing. Nor does a coded link target.
+It cannot know a name, or a password with no label.
+It misses an address in another shape. It misses a few short ids that read like words.
+Read your own text too.
 These are let through on purpose:
   1. page addresses made of lower case words and hyphens, with few digits
   2. digits glued to a decimal point, a hash or a letter
-  3. the email and phone in credits.json at the scanned root, the author's own public credits
+  3. the author's public email and phone, from credits.json at the scanned root
   4. the commit that pins a workflow action, with its version beside it
-  5. years, dates, round sizes and page ranges that share a shape with a short phone number or a card
+  5. years, dates, round sizes and page ranges in the shape of a phone number
   6. stand-ins such as <password>, $PASSWORD, /home/user and the well known network ranges
+  7. a number of 8 digits after a word such as ticket, build or invoice
+  8. a code name given to a password, as in password = userPassword;
 
 Usage:    python3 tools/leakscan.py [dir]
 Optional: DENYLIST=/private/words.txt   one word or phrase per line, case ignored
@@ -34,7 +40,10 @@ START, END = r'(?<![\w.#+/-])', r'(?![\w-]|\.\d)'
 BYTE = r'(?:25[0-5]|2[0-4]\d|1?\d?\d)'
 PERSON = r'(?!(?:user|username|you|yourname|your-name|your_name|name|me|runner)(?![\w.-]))[^\s/\\<>$%{}"\'`*|:;,()\[\]]+'   # a stand-in is no person
 LOCAL = r'[A-Za-z0-9_%+](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9_%+-])?'
-ENDS = r'(?:com|org|net|edu|gov|info|biz|io|ai|in|uk|us|eu|sg|ca|de|fr|dev|xyz|me)\b(?![\w(/-])'   # common last parts, for an address with a gap in it
+# A web path such as /home/index.html or /home/about is no person.
+WEB = (r'(?![\w.-]+\.(?:html?|php|aspx?|jsp)\b(?!/))(?!(?:about|index|contact|login|settings|dashboard|profile|help|faq|news|products|services|search|blog)/?(?![\w./-]))')
+ENDS = r'(?:com|org|net|edu|gov|info|biz|io|ai|in|uk|us|eu|sg|ca|de|fr|dev|xyz|me)\b(?![\w(/-])'   # common last parts, for an address with a gap
+DRIVE = ''.join('(?<!%s )' % w for w in 'Google Hard USB Flash Shared Disk Thumb Pen External Network Cloud Team'.split()) + 'Drive'   # not a store of files
 AT, BARE_AT = r'[\s_]{0,9}[\[({<][\s_]?at[\s_]?[\])}>][\s_]{0,9}', r'[\s_]{1,9}at[\s_]{1,9}'
 DOT = r'(?:[\s_]{0,9}[\[({<][\s_]?(?:dot|\.)[\s_]?[\])}>][\s_]{0,9}|[\s_]{1,9}dot[\s_]{1,9})'
 CHECKS = [
@@ -53,7 +62,7 @@ CHECKS = [
     # Numbers written with a plus and a country code, or in the US shape with a separator.
     ('phone number', re.compile(r'(?<![\w+])\+\d{1,3}[ .-]?(?:\(\d{1,4}\)|\d)[\d .-]{5,14}\d(?!\d)')),
     ('phone number', re.compile(r'(?<![\w.#(-])(?:1[-. ])?(?:\(\d{3}\) ?|\d{3}[-. ])\d{3}[-. ]\d{4}(?![\w.-])')),
-    # 11 digits with no gap: a US number with its 1, or a UK number with its 0.
+    # 11 digits with no gap. A US number starts with 1, a UK number with 0.
     ('phone number', re.compile(START + r'(?:1[2-9]\d{9}|0[1-9]\d{9})' + END)),
     # An Indian mobile split by a full stop.
     ('phone number', re.compile(r'(?<![\w.,#+-])[6-9]\d{4}\.\d{5}(?![\w-]|[.,]\d)')),
@@ -75,27 +84,28 @@ CHECKS = [
     # An Indian PAN. Its fourth letter names the kind of holder.
     ('tax number', re.compile(r'(?<![A-Za-z])[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z](?![A-Za-z])')),
     ('tax number', re.compile(r'(?i)(?<![\w#-])[a-z]{3}[abcfghjlpt][a-z][ -]?\d{4}[ -]?[a-z](?![\w-])')),
-    # The shapes of a UK national insurance number, a Singapore ID and a US social security number.
-    ('ID number', re.compile(r'(?i)(?<![\w#-])[a-z]{2}([ -]?)\d{2}\1\d{2}\1\d{2}\1[a-d](?![\w-])')),
+    # Three shapes: UK national insurance number, Singapore ID and US social security number.
+    ('ID number', re.compile(r'(?i)(?<![\w#-])(?!(?:am|an|as|at|be|by|he|in|is|me|my|of|on|or|to|up|us|we) [\d ]+(?-i:a)\b)'   # "at 250000 a year" is a sum
+                             r'[a-z]{2}[ -]?(?:\d{2}[ -]?\d{2}[ -]?\d{2}|\d{3}[ -]\d{3})[ -]?[a-d](?![\w-])')),
     ('ID number', re.compile(r'(?i)(?<![\w#-])[stfgm][ -]?\d{7}[ -]?[a-z](?![\w-])')),
     ('ID number', re.compile(r'(?<![\w.#+-])(?!000)\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?![\w-]|\.\d)')),
     ('ID number', re.compile(r'(?i)\b(?:ssn|social security)\b\D{0,20}\d{3}[ .-]?\d{2}[ .-]?\d{4}(?!\d)')),
     # A folder of one person. A web address such as example.com/home/about is not one.
-    ('home folder path', re.compile(r'(?:(?<![\w.~/-])/(?:usr/|var/|export/)?|(?<=/)/)home/' + PERSON)),
+    ('home folder path', re.compile(r'(?:(?<![\w.~/-])/(?:usr/|var/|export/)?|(?<=/)/)home/' + WEB + PERSON)),
     ('home folder path', re.compile(r'(?:(?<![\w.~/-])|(?<=/)|/mnt/[a-z]|\b[A-Za-z]:)[/\\]{1,4}(?:Users|Documents and Settings)[/\\]{1,4}(?!Shared\b|Public\b|Default\b)' + PERSON)),
     ('home folder path', re.compile(r'(?i)\b[a-z]:[/\\]{1,4}users[/\\]{1,4}(?!shared\b|public\b|default\b)' + PERSON)),
-    # The three ranges for home and office networks, and the one for carriers and private tunnels. The ranges themselves pass.
+    # Three ranges for home and office networks. One for carriers and private tunnels. The ranges themselves pass.
     ('private network address', re.compile(r'(?<![\w.-])(?!(?:10\.0\.0\.0/8|172\.16\.0\.0/12|192\.168\.0\.0/16|100\.64\.0\.0/10)(?!\d))'
                                            r'(?:10\.%s|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.%s\.%s(?!\d|\.\d)' % (BYTE, BYTE, BYTE))),
     ('private network address', re.compile(r'(?i)(?<![\w:])(?:f[cd][0-9a-f]{2}|fe80):(?=[0-9a-f:]*[0-9])(?:[0-9a-f]{0,4}:){1,7}[0-9a-f]{1,4}(?![\w:])')),
-    ('street address', re.compile(r"(?<![\w.#-])\d{1,5}[A-Za-z]?(?:[/-]\d{1,4})?,? (?:[A-Z][\w.'-]* ){1,4}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Boulevard|Blvd|Court|Crescent|Close|Terrace|Marg|Nagar|Salai)\b(?!')")),
+    ('street address', re.compile(r"(?<![\w.#-])\d{1,5}[A-Za-z]?(?:[/-]\d{1,4})?,? (?:[A-Z][\w.'-]* ){1,4}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|" + DRIVE + r"|Dr|Boulevard|Blvd|Court|Crescent|(?<!Steps )(?<!Deals )Close|Terrace|Marg|Nagar|Salai)\b(?!')")),
     ('mail address', re.compile(r'(?<![\w.%+-])' + LOCAL + r'\s{0,9}@\s{0,9}[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![\w(/-])')),
     ('mail address', re.compile(r'(?<![\w.%+-])' + LOCAL + r'\s{0,9}@\s{0,9}[A-Za-z0-9-]+(?:\s{0,9}\.\s{0,9}[A-Za-z0-9-]+)*\s{0,9}\.\s{0,9}' + ENDS)),
     # Spelt out in words. With a plain "at", the dot must be spelt out too.
-    ('mail address', re.compile(r'(?i)(?<![\w.%+-])' + LOCAL + '(?:' + AT + '|' + BARE_AT + '|\\s?@\\s?)[a-z0-9-]+(?:' + DOT + '[a-z0-9-]+)*' + DOT + ENDS)),
+    ('mail address', re.compile(r'(?i)(?<![\w.%+-])(?!(?:look|looks|looking|see|find|found|us|page|site|website|hosted|available|online|is|are)\s+at\s)' + LOCAL + '(?:' + AT + '|' + BARE_AT + '|\\s?@\\s?)[a-z0-9-]+(?:' + DOT + '[a-z0-9-]+)*' + DOT + ENDS)),
     ('mail address', re.compile(r'(?i)(?<![\w.%+-])' + LOCAL + AT + r'[a-z0-9-]+(?:\s?\.\s?[a-z0-9-]+)*\.[a-z]{2,}\b')),
 ]
-# An address cut by a line end, on either side of the @ or of the last full stop. The next line may start with a comment or quote mark.
+# An address cut by a line end. The cut is beside the @ or the last full stop. The next line may start with a comment or quote mark.
 NEXT = r'[^\S\n]{0,40}\n[\s>*#/]{0,40}'
 CUT_MAIL = re.compile(r'(?<![\w.%+-])' + LOCAL + '(?:' + NEXT + '@|@' + NEXT + r')(?:[A-Za-z0-9-]+\.)+' + ENDS
                       + '|(?<![\\w.%+-])' + LOCAL + '@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*(?:' + NEXT + r'\.|\.' + NEXT + ')' + ENDS)
@@ -106,6 +116,8 @@ SHORTER = re.compile(r'(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{20,27}(?![A-Za-z0-9_-])')
 # ---------- numbers that need more than a shape
 SPAN = re.compile(r'(?<![\d#A-Za-z_/-])(?<![^A-Za-z]\.)(?<!^\.)(?<!\d[,:])\d(?:[ -]?\d){7,18}(?![\w-]|[.,:]\d)')
 TALK = re.compile(r'(?i)\b(?:tele)?phones?\b|\bcall|\btel\b|\bph\b|mobile|\bcell\b|whats ?app|contact|hotline|\bfax\b|\bsms\b|\btext me\b|\bring\b')
+
+NUMBERED = re.compile(r'(?i)\b(?:ticket|order|invoice|issue|bug|build|job|revision|changeset)(?: (?:no\.?|number|id))?[ :#]*$')
 
 
 def luhn(d):
@@ -143,7 +155,7 @@ def number_kind(text):
         if d[0] not in '01' and shape in ([8], [4, 4]):
             if talk:
                 return 'phone number'
-            if shape == [8] and not (is_date(d) or d.endswith('0000') or int(d) & (int(d) - 1) == 0):
+            if shape == [8] and not (NUMBERED.search(text[:m.start()]) or is_date(d) or d.endswith('0000') or int(d) & (int(d) - 1) == 0):
                 return 'phone number'
             near = shape == [4, 4] and '-' in s and 0 <= int(groups[1]) - int(groups[0]) < 1000   # a range of pages or lines
             if alone and shape == [4, 4] and not (near or harmless(groups)):
@@ -153,23 +165,40 @@ def number_kind(text):
 
 # ---------- passwords
 LABEL = r'(?:pass(?:word|wd|phrase|code)|\bpwd|\bpin code|(?:api|access|auth|secret|private|client)[ _-]?(?:key|token|secret))'
-SECRET = re.compile(r'(?i)' + LABEL + r'''s?["'`*]{0,3}\s{0,9}(?P<sign>=>|:=|==?|:)\s{0,9}[*`]{0,2}(?:(?P<mark>["'])(?P<quoted>[^"'\n]{3,200})(?P=mark)|(?P<bare>[^\s"'`,;]{3,200}))(?P<rest>.{0,3})''')
-SPOKEN = re.compile(r'(?i)' + LABEL + r'''["'`]?\s+(?:is|was)\s+["'`]?(?=[^\s"'`]*\d)(?=[^\s"'`]*[a-z])[^\s"'`]{4,}|'''
-                    + LABEL + r'''s? {1,3}["'`](?=[^\s"'`]*\d)[^\s"'`]{4,}["'`]|--pass(?:word|wd)?[ =](?![<$\["'-])\S{3,}''')
-STAND_IN = re.compile(r'''(?ix) [<$%{\[(].* | [*x._-]+ | \.\.\..* | your[ _-].* | .*[(\[].*
+SECRET = re.compile(r'(?i)' + LABEL + r"""s?["'`*]{0,3}\s{0,9}(?P<sign>=>|:=|={1,3}|:)(?P<space>\s{0,9})[*`]{0,2}(?:(?P<mark>["'])(?P<quoted>[^"'\n]{3,200})(?P=mark)|(?P<bare>[^\s"'`,;]{3,200}))(?P<rest>.{0,3})""")
+# A value filled in later, such as $PASSWORD, ${X}, <password> or {{ x }}. Lower case names must name a secret.
+FILLED = (r'(?:\$(?:env:)?[A-Z_][A-Z0-9_]*(?!\w)|\$(?:env:)?[a-z_]*(?:pass|pwd|secret|token|key|cred)[a-z_]*(?!\w)|\$\{[^{}]*\}|\$?\{\{.*?\}\}|\$\(.*\)|<[^<>]+>'
+          r'|\{[A-Za-z_]+(?:\.[A-Za-z_]+)*(?:![rsa])?\}|%\w+%|%\(\w+\)s|%s)')
+FILLED_IN = re.compile(FILLED + r'(?:&\S*|[^\w\s]*(?!\w))')
+SPOKEN = re.compile(r'(?i)' + LABEL + r"""["'`]?\s+(?:is|was)\s+["'`]?(?=[^\s"'`]*\d)(?=[^\s"'`]*[a-z])[^\s"'`]{4,}|"""
+                    + LABEL + r"""s? {1,3}["'`](?=[^\s"'`]*\d)[^\s"'`]{4,}["'`]|--pass(?:word|wd)?[ =](?!["'-]|(?-i:""" + FILLED + r"""))\S{3,}""")
+STAND_IN = re.compile(r"""(?ix) [*x._-]+ | \.\.\..* | your[ _-].* | \{\w+:.*
     | (?:process|os|self|this|args|opts|options|config|env|settings|request|req)\..*
-    | (?:none|null|nil|undefined|true|false|string|str|text|bytes|optional|required|hidden|redacted|password|secret|input)[.)}\]|]*''')
+    | [(\[]?(?:none|null|nil|undefined|true|false|string|str|text|bytes|optional|required|hidden|redacted|password|secret|input)(?:[.)}\]|]*|[ ]\(.*)""")
+CALL = re.compile(r'[A-Za-z_$][\w.$:]*[(\[].*')   # os.environ["PW"] or getpass()
+CODE_NAME = re.compile(r'(?!\w*\d)(?:[a-z]+[A-Z]\w*|\w+_\w+)')   # userPassword or user_password
+DECLARED = re.compile(r'(?i)\b(?:let|const|var|val|auto|final|string) (?:\w+ )?\w*$')
 
 
 def holds_secret(text):
     """A password or key with its label. A stand-in such as <password> or $PASSWORD passes."""
     for m in SECRET.finditer(text):
-        v = m.group('quoted') or m.group('bare')
-        if STAND_IN.fullmatch(v.strip()):
+        sign, quoted, bare = m.group('sign', 'quoted', 'bare')
+        v = quoted or bare
+        filled = FILLED_IN.match(text, m.start('quoted' if quoted else 'bare'))   # <your password> holds a space, so look past v
+        if STAND_IN.fullmatch(v.strip()) or filled and filled.end() >= m.end('quoted' if quoted else 'bare'):
+            continue
+        if bare and (sign in ('==', '===') or CALL.fullmatch(v)):   # code that compares two names, or calls something
+            continue
+        # A statement such as "let password = userPassword;" holds a name, not a value.
+        if bare and sign == '=' and m.group('space') and m.group('rest').startswith(';'):
+            if CODE_NAME.fullmatch(v) or v.isalpha() and DECLARED.search(text[:m.start()]):
+                continue
+        if bare and '=' in sign and m.group('space') and re.fullmatch(r'[(\[][A-Za-z_]+[)\]]?', v):   # the start of a function or a list
             continue
         # In a sentence, "Password: keep it safe" goes on after one plain word.
-        plain_word = '=' not in m.group('sign') and re.fullmatch(r"[A-Za-z]?[a-z'-]+", v)
-        if m.group('quoted') or not (plain_word and re.match(r' [a-z]', m.group('rest'))):
+        plain_word = '=' not in sign and re.fullmatch(r"[(\[]?[A-Za-z]?[a-z'-]+", v)
+        if quoted or not (plain_word and re.match(r' [a-z]', m.group('rest'))):
             return True
     return bool(SPOKEN.search(text))
 
@@ -208,6 +237,11 @@ def is_article_slug(s):
 
 def is_short_id(s):
     """20 to 27 letters and digits mixed, as in many share links. Names made of words and short numbers pass."""
+    # A random id changes between capitals, small letters and digits every letter or two. A camel case name does so far less.
+    if re.search('[a-z]', s) and re.search('[A-Z]', s):
+        runs = len(re.findall(r'[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[A-Z]+|\d+', s))
+        if sum(c.isalnum() for c in s) < runs * (2.5 if re.search('[-_]', s) else 3):
+            return True
     if sum(c.isdigit() for c in s) < 3 or not re.search('[A-Za-z]', s):
         return False
     return not all(re.fullmatch(r'(?:[A-Z]?[a-z]+|[A-Z]+)\d{0,2}|\d{1,4}[a-z]{0,2}|[0-9A-F]{6}|', w) for w in re.split('[-_]', s))
@@ -216,6 +250,13 @@ def is_short_id(s):
 def untag(s):
     """The line with its tags and its Markdown stars taken out. They may sit inside a mail address."""
     return re.sub(r'<[^<>]{0,300}>|[*`]', '', s)
+
+
+def unmark(s):
+    """The line with its text styles taken out, as in **Password:** or <b>Password:</b>. Other tags stay: <password> is a stand-in."""
+    s = re.sub(r'(?i)<(/?)(?:code|kbd|samp|tt)(?:\s[^<>]{0,300})?>', lambda m: '`' if m.group(1) else '', s)
+    s = re.sub(r'(?i)</?(?:b|strong|i|em|u|span|mark|small|font|label|td|th|dt|dd|br)(?:\s[^<>]{0,300}|/)?>', '', s)
+    return re.sub(r'(?<![*_\w])[*_]{1,3}(?=[\w"\'`])|(?<=[\w:="\'`.])[*_]{1,3}(?![*_\w])', '', s)
 
 
 def credits_allow(root):
@@ -252,7 +293,7 @@ def scan(root, deny):
         for label, rx in CHECKS:
             if any(rx.search(t) for t in clean):
                 hits.append((label, where, line.strip()[:120]))
-        if any(holds_secret(t) for t in clean):
+        if any(holds_secret(t) for t in dict.fromkeys(clean + [unmark(t) for t in clean])):
             hits.append(('password or key', where, line.strip()[:120]))
         kind = next(filter(None, map(number_kind, clean)), '')
         if kind:
