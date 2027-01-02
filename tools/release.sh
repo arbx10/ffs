@@ -5,6 +5,7 @@
 # 5. Rebuild dist/<name>.zip and dist/<name>.skill from the files in tools/ship.txt, then check each zip.
 # Usage: sh tools/release.sh            (run from the repo root)
 #        sh tools/release.sh --publish  (also fails while the OWNER placeholder remains)
+#        NO_SKIPS=1 sh tools/release.sh  (also fails when a test was skipped. The workflow sets it)
 
 set -eu
 fail=0
@@ -28,7 +29,13 @@ if grep -rnE 'fonts\.(googleapis|gstatic)\.com' skills examples templates; then
     echo "GOOGLE FONT LINK: self-host the font (legal check 2)"; fail=1
 fi
 
-python3 -m unittest discover -s tests -q || fail=1
+log=$(mktemp)
+python3 -m unittest discover -s tests -q 2> "$log" || fail=1
+cat "$log" >&2
+if [ "${NO_SKIPS:-}" = "1" ] && grep -q '^OK (.*skipped=' "$log"; then
+    echo "A TEST WAS SKIPPED: run on a system that can run them all"; fail=1
+fi
+rm -f "$log"
 python3 tools/leakscan.py . || fail=1
 
 if grep -rq 'OWNER/RANG' README.md docs 2>/dev/null; then

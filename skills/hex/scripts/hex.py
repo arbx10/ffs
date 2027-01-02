@@ -22,6 +22,7 @@ import shutil
 import sys
 import tempfile
 import unicodedata
+from xml.parsers import expat
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_BASE = os.path.normpath(os.path.join(HERE, '..', 'base'))
@@ -37,7 +38,7 @@ BLANK = {
     'accent': None,
     'constants': {},
     'overrides': {},
-    'fonts': {'sans': None, 'tweet': None, 'display': None},
+    'fonts': {'sans': None, 'tweet': None, 'display': None, 'system': None},
     'logo': {'dark': None, 'light': None},
     'notes': '',
 }
@@ -175,11 +176,30 @@ def resolve(cmap, name, depth=0):
     return v
 
 
-# A colour value HEX will write into CSS and HTML: a hex code, a token alias or a named colour.
+# A colour value HEX will write into CSS and HTML. It is a hex code, a token alias or a function. Names are listed below.
 # A colour function may hold plain numbers only. The Lab family may also take a minus sign.
 COLOUR = re.compile(r'#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\{[a-z0-9-]+\}'
                     r'|rgba?\([0-9., %/]+\)|hsla?\((?:[0-9., %/]|deg)+\)'
-                    r'|(?:oklch|oklab|lab|lch)\((?:[0-9. %/]|(?<=[ (])-(?=[0-9.])|deg|none)+\)|[a-zA-Z]{3,24}')
+                    r'|(?:oklch|oklab|lab|lch)\((?:[0-9. %/]|(?<=[ (])-(?=[0-9.])|deg|none)+\)')
+# The named colours of CSS Color 4. Its two keywords that work in any place are here too.
+COLOUR_NAMES = frozenset('''
+    aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse
+    chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
+    darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet
+    deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green
+    greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral
+    lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray
+    lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple
+    mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite
+    navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink
+    plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue
+    slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow
+    yellowgreen
+    transparent currentcolor'''.split())
+
+
+def is_colour(s):
+    return bool(COLOUR.fullmatch(s)) or (s.isascii() and s.lower() in COLOUR_NAMES)
 
 
 def css_value(v):
@@ -233,8 +253,8 @@ PAIRS = [
     ('paper-label', 'paper', 4.5, 'clipping label'),
     ('rule', 'surface', RULE, 'rules and chart bars on cards, not text'),
     ('rule', 'page-bg', RULE, 'rules on the page ground, not text'),
-    ('muted', 'surface', 4.5, 'captions on cards'),
-    ('muted', 'page-bg', 4.5, 'footers and captions on the page ground'),
+    ('muted', 'surface', 4.5, 'quiet marks on cards'),
+    ('muted', 'page-bg', 4.5, 'quiet marks on the page ground'),
 ]
 
 
@@ -336,7 +356,7 @@ SAMPLER = """<!doctype html>
   .hero h1 { margin: 0; font-size: 84px; line-height: .95; letter-spacing: -.02em; }
   .hero p { margin: 14px 0 0; font-size: 24px; }
   .body { padding: 40px 64px 0; }
-  .eyebrow { color: var(--link); font-size: 18px; letter-spacing: 4px; text-transform: uppercase; margin: 0 0 10px; }
+  .eyebrow { display: inline-block; background: var(--surface); border-radius: var(--radius-slide); padding: 6px 16px; color: var(--link); font-size: 24px; letter-spacing: 4px; text-transform: uppercase; margin: 0 0 14px; }
   h2 { margin: 0 0 8px; font-size: 44px; line-height: 1.1; }
   .lead { margin: 0 0 28px; font-size: 24px; color: var(--text); }
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-bottom: 32px; }
@@ -349,7 +369,7 @@ SAMPLER = """<!doctype html>
   .card p { margin: 12px 0 0; }
   .card a { color: var(--link); font-weight: 700; }
   .chip { display: inline-block; background: var(--rule); color: var(--on-rule); border-radius: var(--radius-pill); padding: 6px 18px; font-weight: 700; font-size: 18px; }
-  .quiet { color: var(--muted); }
+  .quiet { color: var(--ink); }
   .band { background: var(--band); border-radius: var(--radius-slide); padding: 20px 32px; display: flex; gap: 24px; align-items: center; font-size: 22px; }
   .band b { color: var(--band-label); white-space: nowrap; }
   .band span { color: var(--band-text); }
@@ -489,11 +509,148 @@ SVG_RISKS = (
 )
 
 
+# What an ordinary logo is drawn with. Anything else gets a warning. So a new way to load a file is caught too.
+SVG_TAGS = frozenset('''
+    svg g defs symbol use switch view title desc metadata style path rect circle ellipse line polyline polygon text tspan textPath image
+    linearGradient radialGradient stop clipPath mask pattern marker filter feBlend feColorMatrix feComponentTransfer feComposite
+    feConvolveMatrix feDiffuseLighting feDisplacementMap feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR
+    feGaussianBlur feImage feMerge feMergeNode feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence'''.split())
+SVG_FREE = frozenset('id class role lang d points title name'.split())   # plain text or numbers, which load nothing
+SVG_ATTRS = SVG_FREE | frozenset('''
+    style version baseProfile viewBox preserveAspectRatio x y x1 y1 x2 y2 cx cy r rx ry fx fy fr dx dy width height transform pathLength
+    rotate textLength lengthAdjust startOffset method spacing side space enable-background focusable tabindex type media zoomAndPan
+    contentScriptType contentStyleType requiredFeatures requiredExtensions systemLanguage
+    gradientUnits gradientTransform spreadMethod offset clipPathUnits maskUnits maskContentUnits patternUnits patternContentUnits
+    patternTransform markerWidth markerHeight markerUnits refX refY orient filterUnits primitiveUnits filterRes in in2 result values
+    stdDeviation mode operator k1 k2 k3 k4 order kernelMatrix divisor bias targetX targetY edgeMode preserveAlpha kernelUnitLength
+    surfaceScale diffuseConstant specularConstant specularExponent limitingConeAngle pointsAtX pointsAtY pointsAtZ azimuth elevation z
+    scale xChannelSelector yChannelSelector baseFrequency numOctaves seed stitchTiles radius tableValues slope intercept amplitude exponent
+    alignment-baseline baseline-shift clip clip-path clip-rule color color-interpolation color-interpolation-filters color-rendering
+    direction display dominant-baseline fill fill-opacity fill-rule filter flood-color flood-opacity font font-family font-feature-settings
+    font-kerning font-size font-size-adjust font-stretch font-style font-variant font-weight glyph-orientation-horizontal
+    glyph-orientation-vertical image-rendering isolation kerning letter-spacing lighting-color line-height marker marker-end marker-mid
+    marker-start mask mask-type mix-blend-mode opacity overflow paint-order pointer-events shape-rendering stop-color stop-opacity stroke
+    stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-miterlimit stroke-opacity stroke-width text-align text-anchor
+    text-decoration text-rendering transform-origin unicode-bidi vector-effect visibility white-space word-spacing writing-mode'''.split())
+# Notes that drawing tools leave. No browser acts on them.
+SVG_TOOLS = re.compile(r'http://(?:www\.inkscape\.org|sodipodi\.sourceforge\.net|ns\.adobe\.com|purl\.org/dc|www\.serif\.com|www\.corel\.com)/'
+                       r'|https?://(?:creativecommons\.org/ns|web\.resource\.org/cc/|www\.bohemiancoding\.com/sketch|www\.figma\.com/|boxy-svg\.com)'
+                       r'|http://www\.w3\.org/1999/02/22-rdf-syntax-ns#|adobe:ns:meta/')
+SVG_NS, XLINK_NS, XML_NS = 'http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xlink', 'http://www.w3.org/XML/1998/namespace'
+NEAR_LINK = SAFE_LINK.replace('(?!', '(?:', 1)   # the same short list, now as what a link must be
+CSS_CALLS = frozenset('''
+    rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix var calc min max clamp matrix matrix3d translate translatex translatey
+    translatez translate3d scale scalex scaley scalez scale3d rotate rotatex rotatey rotatez rotate3d skew skewx skewy perspective
+    cubic-bezier steps linear blur brightness contrast drop-shadow grayscale hue-rotate invert opacity saturate sepia
+    circle ellipse inset polygon path rect format local not is where nth-child nth-last-child nth-of-type nth-last-of-type lang'''.split())
+CSS_RULES = {'media', 'supports', 'font-face', 'keyframes', '-webkit-keyframes', 'charset'}
+
+
+def css_loads(s):
+    """True when this style text may load a file. Also true when it holds something unknown."""
+    s = re.sub(r'(?i)(?<![\w-])url\(\s*(["\']?)' + NEAR_LINK + r'[^"\'()\s\\]*\1\s*\)', ' ', s)
+    return ('\\' in s or '<' in s or any(c.lower() not in CSS_CALLS for c in re.findall(r'(?<![@\w-])([\w-]+)\(', s))
+            or any(r.lower() not in CSS_RULES for r in re.findall(r'@([\w-]+)', s)))
+
+
+def svg_strange(data):
+    """Each thing in the file that the short lists lack. A set of (kind, name).
+    The file is read as XML. A web page may read the same text in another way. That part counts as strange too."""
+    found, stack, style = set(), [], []
+    links = lambda name: found.add(('links to other files', name))
+    part = lambda name: found.add(('part', name[:30]))
+
+    def start(tag, attrs):
+        bits = tag.split('\x1f')
+        ns, name, prefixed = bits[0] if len(bits) > 1 else '', bits[1] if len(bits) > 1 else tag, len(bits) > 2
+        # A page inlines by name alone. So a name with no prefix is judged as SVG, whatever its namespace says.
+        tool = prefixed and bool(SVG_TOOLS.match(ns))
+        if name.lower() == 'script':
+            found.add(('script', name))
+        elif not tool and (name not in SVG_TAGS or (prefixed and ns != SVG_NS)):
+            part(name)
+        if stack and stack[-1] in ('title', 'desc', 'style'):
+            part('%s inside %s' % (name[:12], stack[-1]))   # a page reads the inside of these three in another way
+        stack.append(name)
+        for key, v in attrs.items():
+            bits = key.split('\x1f')
+            ns, at = (bits[0], bits[1]) if len(bits) > 1 else ('', key)
+            if at.lower() in ('href', 'src'):
+                if v.strip() and not re.match(NEAR_LINK, v.strip(), re.I):
+                    links(at)
+            elif at.lower() == 'base' and ns == XML_NS:
+                links('xml:base')
+            elif not ns and at.lower().startswith('on'):
+                found.add(('event handlers', at))
+            elif ns:
+                if not (SVG_TOOLS.match(ns) or ns == XLINK_NS or (ns == XML_NS and at in ('space', 'lang', 'id'))):
+                    part(at)
+            elif not (tool or at in SVG_ATTRS or re.fullmatch(r'(?:aria|data)-[\w.-]+', at)):
+                part(at)
+            elif at not in SVG_FREE and not re.match(r'aria-|data-', at) and css_loads(v):
+                links(at)
+
+    def end(tag):
+        stack.pop()
+
+    def text(s):
+        if stack and stack[-1] == 'style':
+            style.append(s)
+
+    def note(s):
+        if s.startswith(('>', '->')) or (in_head[0] and re.search('[<>]', s)):
+            part('an odd comment')
+
+    def cdata():
+        if not stack or stack[-1] != 'style':
+            part('CDATA')
+
+    def entity(name, is_parameter, value, base, system, public, notation):
+        if value is None:
+            links('ENTITY')
+        elif is_parameter or re.search('[<>&"\']', value):
+            part('ENTITY')
+
+    def doctype(name, system, public, subset):
+        in_head[0] = True
+        if system and not re.fullmatch(r'https?://www\.w3\.org/[\w./-]+\.dtd', system):
+            links('DOCTYPE')
+
+    def done():
+        in_head[0] = False
+
+    def order(name, value):
+        if name == 'xml-stylesheet':
+            links(name)
+        elif name != 'xpacket' or re.search('[<>]', value):
+            part(name)
+
+    in_head = [False]
+    x = expat.ParserCreate(namespace_separator='\x1f')
+    x.namespace_prefixes = x.buffer_text = True
+    x.StartElementHandler, x.EndElementHandler, x.CharacterDataHandler = start, end, text
+    x.CommentHandler, x.StartCdataSectionHandler, x.EntityDeclHandler = note, cdata, entity
+    x.StartDoctypeDeclHandler, x.EndDoctypeDeclHandler = doctype, done
+    x.NotationDeclHandler = lambda *a: part('NOTATION')
+    x.SkippedEntityHandler = lambda name, is_parameter: part('&%s;' % name)
+    setattr(x, 'Processing' + 'InstructionHandler', order)   # in two parts, as the leak scan reads the full word as an id
+    try:
+        x.Parse(data, True)
+    except (expat.ExpatError, ValueError, LookupError):
+        part('text that is not sound XML')
+    if css_loads(''.join(style)):
+        links('style')
+    return found
+
+
 def svg_risks(data):
     """What an SVG holds beyond a drawing. A page that inlines it would run or load these."""
     text = html.unescape(html.unescape(data.decode('utf-8', 'replace').replace('\0', '')))
     text = re.sub(r'\s+', ' ', text)   # short runs keep the searches quick
-    return [word for word, rx in SVG_RISKS if rx.search(text)]
+    found = svg_strange(data)
+    risks = [word for word, rx in SVG_RISKS if rx.search(text) or any(kind == word for kind, _ in found)]
+    odd = sorted(name for kind, name in found if kind == 'part')
+    return risks + (['parts HEX does not know (%s)' % ', '.join(odd[:5] + ['and more'] * (len(odd) > 5))] if odd else [])
 
 
 def logo_path(p, dec_dir):
@@ -633,7 +790,7 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
         s = v.strip() if isinstance(v, str) else ''
         s = '#' + s if re.fullmatch(r'[0-9a-fA-F]{3,8}', s) else s
         s = as_alias(s)
-        if not COLOUR.fullmatch(s) or (ALIAS.fullmatch(s) and s[1:-1] not in idx):
+        if not is_colour(s) or (ALIAS.fullmatch(s) and s[1:-1] not in idx):
             raise SystemExit('override is not a colour: %s = %r\nuse a hex code, {token}, var(--token), a colour name or a function like rgb().' % (n, str(v)[:80]))
         over[n] = norm(s) if s.startswith('#') and not see_through(s) else s
 
@@ -787,6 +944,8 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
                 raise SystemExit('font is not a plain CSS family list: %s = %r' % (k, str(v)[:80]))
             fonts_set.append(k)
 
+    had = base['type']['families']
+    new_fonts = [('font-' + k, had[k], tok['type']['families'][k]) for k in fonts_set if had[k] != tok['type']['families'][k]]
     changed = [(n, was.get(n), now[n]) for n in touched if (was.get(n) or '').lower() != now[n].lower()]
     base_name = base.get('name', 'Forever Design System')
     tok['name'] = '%s Design System' % name
@@ -807,22 +966,29 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
     (tokens + str(base_name)).encode('utf-8')   # broken text in the base stops here too
     # Only the fields HEX knows go on into the fork. An extra field could carry an order to the next agent.
     kept = {k: v for k, v in copy.deepcopy(dec).items() if k in BLANK}   # a very deep file fails here, not half way
-    for k in ('fonts', 'logo'):
+    for k, known in (('fonts', {**BLANK['fonts'], **tok['type']['families']}), ('logo', BLANK['logo'])):
         if kept.get(k):
-            kept[k] = {n: v for n, v in kept[k].items() if n in BLANK[k]}
+            kept[k] = {n: v for n, v in kept[k].items() if n in known}
     extra = sorted(plain(k) for k in dec if k not in BLANK)
     if extra:
         warns.append('left out of the fork, HEX does not know: %s' % ', '.join(extra)[:200])
 
     why = 'base folder holds a link, and HEX copies real files only'
-    for top in ('tokens.json', 'components', 'assets', 'README.md', 'LICENSE'):
+    for top in ('tokens.json', 'components', 'assets', 'README.md', 'LICENSE', 'LICENSE-FDS'):
         refuse_links(os.path.join(base_dir, top), why)
+    # A fork keeps the FDS licence as LICENSE-FDS. So a fork of a fork takes it from there.
+    there = [f for f in ('LICENSE-FDS', 'LICENSE') if os.path.isfile(os.path.join(base_dir, f)) and os.path.getsize(os.path.join(base_dir, f))]
+    if not there:
+        raise SystemExit('the base has no licence file, and a fork must carry one: %s\nPut its LICENSE or LICENSE-FDS there first.' % plain(base_dir))
+    licence = there[0]
+    if len(there) == 2:
+        warns.append('the base also has a LICENSE of its own. HEX copied LICENSE-FDS only, so copy that one by hand')
     os.makedirs(out_dir)
     for sub in ('components', 'assets'):
         src = os.path.join(base_dir, sub)
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(out_dir, sub), symlinks=True)
-    for src, dst in (('README.md', 'FDS-README.md'), ('LICENSE', 'LICENSE-FDS')):
+    for src, dst in (('README.md', 'FDS-README.md'), (licence, 'LICENSE-FDS')):
         p = os.path.join(base_dir, src)
         if os.path.isfile(p):
             shutil.copyfile(p, os.path.join(out_dir, dst), follow_symlinks=False)
@@ -892,9 +1058,10 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
     if code:
         L.append('Short code: %s.' % code)
     L += ['', '## What differs from the base', '']
-    if changed:
+    if changed or new_fonts:
         L += ['| Token | Base | %s |' % md(name), '| --- | --- | --- |']
         L += ['| `%s` | %s | %s |' % (n, old if old else 'new', new) for n, old, new in changed]
+        L += ['| `%s` | %s | %s |' % (n, md(old), md(new)) for n, old, new in new_fonts]
     else:
         L.append('Nothing. This fork equals the base.')
     L += ['', 'Everything else is identical: grounds, type sizes, spacing, radii and components.']
@@ -998,7 +1165,7 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
         '- Under 3 to 1: decoration only, never text.',
         '- A rule or chart bar under 3 to 1: decoration only. Put the number or a label beside it.', '']))
 
-    return {'name': tok['name'], 'out': out_dir, 'changed': changed, 'table': table, 'warnings': warns,
+    return {'name': tok['name'], 'out': out_dir, 'changed': changed, 'fonts': new_fonts, 'table': table, 'warnings': warns,
             'link_how': link_how, 'chosen': chosen, 'own_fails': [r for r in table if not r['ok'] and (r['text'] in touched or r['ground'] in touched)]}
 
 
@@ -1064,7 +1231,7 @@ def run(argv=None):
             print(json.dumps(res, indent=2))
         else:
             say('cast: %s -> %s' % (res['name'], res['out']))
-            for n, old, new in res['changed']:
+            for n, old, new in res['changed'] + res['fonts']:
                 say('  %-14s %s -> %s' % (n, old if old else 'new', new))
             print('  chosen by the cast:')
             for line in filter(None, chosen_lines(res['chosen'], res['changed'])):

@@ -48,7 +48,7 @@ If a `decisions.json` is already there, use another file name.
   "accent": null,
   "constants": {"tara-gold": "#F2A541"},
   "overrides": {},
-  "fonts": {"sans": null, "tweet": null, "display": null},
+  "fonts": {"sans": null, "tweet": null, "display": null, "system": null},
   "logo": {"dark": null, "light": null},
   "notes": ""
 }
@@ -63,7 +63,8 @@ HEX refuses some values, because other agents will read the fork:
 
 - `name` is a brand name in any script: 40 letters and five words at most. No sentences, no links.
 - `notes` stay in `decisions.json`. No guide in the fork repeats them.
-- A logo must sit in the folder of the decisions file. HEX refuses links, and warns when an SVG holds more than a drawing.
+- A logo must sit in the folder of the decisions file. HEX refuses links.
+  It knows a short list of SVG drawing parts, and warns on any other. Never inline a logo that drew a warning.
 
 If HEX refuses a value, show the user its message. Never reword a value to get past it.
 
@@ -93,7 +94,7 @@ If HEX refuses a value, show the user its message. Never reword a value to get p
 - `rule` stays the main colour even when it fails 3 to 1. HEX warns and names a shade that passes.
   Offer that shade as an override of `rule`. Or keep it, and put a label or number beside each bar.
   A kept `rule` leaves focus rings weak too. Say so.
-- Captions and footers use `muted`, which fails in the base. Offer an override that passes on both grounds.
+- `muted` fails in the base, so no shipped page sets text in it. To set text in it, offer an override that passes on both grounds.
 
 Always say which values a machine chose. People should know.
 

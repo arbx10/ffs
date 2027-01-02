@@ -52,8 +52,8 @@ The component guides and `FDS-README.md` quote base ratios. For this fork, trust
 | `paper-label` #5C6878 on `paper` #FFFFFF | 5.66:1 | 4.5:1 | pass | clipping label |
 | `rule` #F2A541 on `surface` #FFFFFF | 2.05:1 | 3.0:1 | FAIL | rules and chart bars on cards, not text |
 | `rule` #F2A541 on `page-bg` #DCE2E6 | 1.56:1 | 3.0:1 | FAIL | rules on the page ground, not text |
-| `muted` #B3B3B3 on `surface` #FFFFFF | 2.09:1 | 4.5:1 | FAIL | captions on cards |
-| `muted` #B3B3B3 on `page-bg` #DCE2E6 | 1.60:1 | 4.5:1 | FAIL | footers and captions on the page ground |
+| `muted` #B3B3B3 on `surface` #FFFFFF | 2.09:1 | 4.5:1 | FAIL | quiet marks on cards |
+| `muted` #B3B3B3 on `page-bg` #DCE2E6 | 1.60:1 | 4.5:1 | FAIL | quiet marks on the page ground |
 
 Rows marked FAIL need care:
 

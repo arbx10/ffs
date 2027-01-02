@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- A fork of a fork carries `LICENSE-FDS`. HEX stops when the base holds no licence file.
+- HEX keeps the `system` font in the fork's decisions file. A second cast holds it.
+- HEX refuses a colour word that is not a CSS colour name. It also takes `transparent` and `currentcolor`.
+- A fork's guide lists each changed font. A fork that changes only fonts no longer says it equals the base.
+- The SVG logo check uses a short list of drawing parts. HEX warns on anything else, and names it.
+- The FDS sampler and previews set no text in a pair that fails. Captions and footers use `ink`.
+- Eyebrows there sit on `surface` at 24px. The colour tokens keep their values.
+- The leak scan finds short keys, labelled passwords, web tokens and card numbers.
+- It finds more ID shapes, and street addresses.
+- It finds home folder paths and private network addresses.
+- It finds most mixed ids from 20 characters up. `SCOPE.md` gives the share it misses.
+- It reads a password label in bold, with the colon inside or outside.
+- It lets real stand-ins such as `$PASSWORD` pass. A password that only starts with `$` is found.
+- It finds 8 digit local numbers. It finds 11 digit US and UK numbers with no gap.
+- It finds a mail address with a space or a tag inside.
+- It finds one cut by a line end.
+- It also finds one spelt out in words.
+- It finds links to Notion, Box, OneDrive, SharePoint and Claude projects.
+- The check workflow fails when a test is skipped.
 - The brand name reads "FAVSTAR", in capitals, in the guides, the token notes and the marketplace file.
 - The leak scan catches US and Canadian phone numbers that start with `1-`.
 - HEX refuses a brand name that is not a name: over 40 letters or five words, a sentence, a link or a control character.
@@ -57,7 +76,7 @@
 - HEX adds a brand constant only when the user names one.
 - HEX says that a weak `rule` leaves focus rings weak too.
 - TTKL keeps its answer shape when it holds a risky step.
-- The Eyebrow guide names `surface` as the better ground.
+- The Eyebrow guide asks for `surface` as the ground.
 - The skill guides now say more plainly what `--strict`, wiping and "Unchecked: nothing" mean.
 - The TTKL safety line is now a rule. The README names its contrast section plainly.
 - The README picture now says that HEX checks 19 colour pairs.
