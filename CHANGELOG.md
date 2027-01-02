@@ -3,17 +3,19 @@
 ## Unreleased
 
 - A fork of a fork carries `LICENSE-FDS`. HEX stops when the base holds no licence file.
-- HEX keeps the `system` font in the fork's decisions file, so a second cast holds it.
+- HEX keeps the `system` font in the fork's decisions file. A second cast holds it.
 - HEX refuses a colour word that is not a CSS colour name. It also takes `transparent` and `currentcolor`.
 - A fork's guide lists each changed font. A fork that changes only fonts no longer says it equals the base.
 - The SVG logo check uses a short list of drawing parts. HEX warns on anything else, and names it.
 - The FDS sampler and previews set no text in a pair that fails. Captions and footers use `ink`.
 - Eyebrows there sit on `surface` at 24px. The colour tokens keep their values.
-- The leak scan finds short keys, labelled passwords, web tokens, card numbers and more ID shapes.
-- It finds home folder paths, private network addresses, street addresses and ids of 20 letters or more.
-- It finds 8 digit local numbers, and 11 digit US and UK numbers with no gap.
-- It finds a mail address with a space, a tag or a line end inside, or spelt out in words.
-- The leak scan finds links to Notion, Box, OneDrive, SharePoint and Claude projects, with or without a long id.
+- The leak scan finds short keys, labelled passwords, web tokens and card numbers.
+- It finds more ID shapes, home folder paths, private network addresses and street addresses.
+- It finds mixed ids from 20 characters up.
+- It finds 8 digit local numbers. It finds 11 digit US and UK numbers with no gap.
+- It finds a mail address with a space, a tag or a line end inside.
+- It also finds one spelt out in words.
+- It finds links to Notion, Box, OneDrive, SharePoint and Claude projects.
 - The check workflow fails when a test is skipped.
 - The brand name reads "Favstar", one word, in the guides, the token notes and the marketplace file.
 - The leak scan catches US and Canadian phone numbers that start with `1-`.
