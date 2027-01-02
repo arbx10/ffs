@@ -176,12 +176,12 @@ def resolve(cmap, name, depth=0):
     return v
 
 
-# A colour value HEX will write into CSS and HTML: a hex code, a token alias or a function. Names are listed below.
+# A colour value HEX will write into CSS and HTML. It is a hex code, a token alias or a function. Names are listed below.
 # A colour function may hold plain numbers only. The Lab family may also take a minus sign.
 COLOUR = re.compile(r'#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\{[a-z0-9-]+\}'
                     r'|rgba?\([0-9., %/]+\)|hsla?\((?:[0-9., %/]|deg)+\)'
                     r'|(?:oklch|oklab|lab|lch)\((?:[0-9. %/]|(?<=[ (])-(?=[0-9.])|deg|none)+\)')
-# The named colours of CSS Color 4, and its two keywords that work as a colour in any place.
+# The named colours of CSS Color 4. Its two keywords that work in any place are here too.
 COLOUR_NAMES = frozenset('''
     aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse
     chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
@@ -509,7 +509,7 @@ SVG_RISKS = (
 )
 
 
-# What an ordinary logo is drawn with. Anything else gets a warning, so a new way to load a file is caught too.
+# What an ordinary logo is drawn with. Anything else gets a warning. So a new way to load a file is caught too.
 SVG_TAGS = frozenset('''
     svg g defs symbol use switch view title desc metadata style path rect circle ellipse line polyline polygon text tspan textPath image
     linearGradient radialGradient stop clipPath mask pattern marker filter feBlend feColorMatrix feComponentTransfer feComposite
@@ -547,15 +547,15 @@ CSS_RULES = {'media', 'supports', 'font-face', 'keyframes', '-webkit-keyframes',
 
 
 def css_loads(s):
-    """True when this style text may load a file, or holds something HEX does not know."""
+    """True when this style text may load a file. Also true when it holds something unknown."""
     s = re.sub(r'(?i)(?<![\w-])url\(\s*(["\']?)' + NEAR_LINK + r'[^"\'()\s\\]*\1\s*\)', ' ', s)
     return ('\\' in s or '<' in s or any(c.lower() not in CSS_CALLS for c in re.findall(r'(?<![@\w-])([\w-]+)\(', s))
             or any(r.lower() not in CSS_RULES for r in re.findall(r'@([\w-]+)', s)))
 
 
 def svg_strange(data):
-    """Each thing in the file that is not on the short lists, as a set of (kind, name).
-    The file is read as XML. Where a web page would read the same text in another way, that part counts as strange too."""
+    """Each thing in the file that the short lists lack. A set of (kind, name).
+    The file is read as XML. A web page may read the same text in another way. That part counts as strange too."""
     found, stack, style = set(), [], []
     links = lambda name: found.add(('links to other files', name))
     part = lambda name: found.add(('part', name[:30]))

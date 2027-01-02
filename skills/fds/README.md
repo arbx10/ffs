@@ -54,7 +54,7 @@ Classic colours win, so some Classic failures carry over. They are kept and flag
 
 - `link` on `surface` is about 3.2 to 1. It fails 4.5 to 1 for body text.
 - `link` on `page-bg` is lower still. Set eyebrows on `surface`, at 24px or larger.
-- `muted` is about 2.1 to 1 on `surface` and 1.6 to 1 on `page-bg`. Use it for decoration only, never for text.
+- `muted` is about 2.1 to 1 on `surface`. It is 1.6 to 1 on `page-bg`. Use it for decoration only, never for text.
 - `heading` is about 4.4 to 1 on `page-bg`. Use it there at 24px or larger.
 - White on `hero` is about 3.2 to 1. Hero text must be 24px or larger.
 

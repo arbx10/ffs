@@ -138,7 +138,7 @@ class Repo(unittest.TestCase):
             self.assertNotRegex(read(os.path.join(BASE, 'components', d, 'preview.html')), r'[ {;]color: var\(--accent\)', d)
 
     def test_page_text_is_readable(self):
-        """Each text colour of a shipped page against its ground: 4.5 to 1, or 3 to 1 for large text. People copy these pages."""
+        """Text on a shipped page reads at 4.5 to 1 on its ground. Large text needs 3 to 1. People copy these pages."""
         ground_of = {'on-rule': 'rule', 'on-accent': 'accent', 'on-hero': 'hero', 'band-text': 'band', 'band-label': 'band',
                      'paper-ink': 'paper', 'paper-text': 'paper', 'paper-label': 'paper'}
         ex, seen = os.path.join(ROOT, 'examples', 'tara'), 0
