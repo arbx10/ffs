@@ -21,8 +21,8 @@
 
 ## What FFS was, and why RANG
 
-This repo started life as FFS, the Favstar Forever System.
-Favstar is the company. Forever is how long a design system should last.
+This repo started life as FFS, the FAVSTAR Forever System.
+FAVSTAR is the company. Forever is how long a design system should last.
 System is the part that usually falls apart by Thursday.
 
 Yes, FFS also stands for "for f\*\*\*'s sake". That was the joke.
