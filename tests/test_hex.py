@@ -65,6 +65,74 @@ class Values(Case):
                 self.cast({'name': 'X', 'overrides': {'muted': bad}})
         self.assertFalse(os.path.exists(os.path.join(self.tmp, 'fork')))
 
+    def test_only_real_colour_names(self):
+        """A word that no browser knows would leave the token empty on the page."""
+        for bad in ('banana', 'reddish', 'darkpurple', 'inherit', 'initial', 'none', 'auto', 'url', 'rebecca purple', 'red blue', '\u0130ndigo', 'dar\u212ared'):
+            with self.assertRaisesRegex(SystemExit, 'override is not a colour', msg=ascii(bad)):
+                self.cast({'name': 'X', 'overrides': {'muted': bad}})
+            self.assertFalse(os.path.exists(os.path.join(self.tmp, 'fork')), ascii(bad))
+        self.assertEqual(len(H.COLOUR_NAMES), 148 + 2)
+        for i, v in enumerate(('red', 'RebeccaPurple', ' grey ', 'lightgoldenrodyellow', 'transparent', 'currentColor')):
+            res, out = self.cast({'name': 'X', 'overrides': {'muted': v}}, sub=str(i))
+            self.assertIn('--muted: %s;' % v.strip(), read(os.path.join(out, 'tokens.css')))
+
+    def test_every_font_slot_is_kept(self):
+        """The fork's own decisions file must cast the same fork again."""
+        self.assertEqual(list(H.BLANK['fonts']), list(H.load_tokens(BASE)['type']['families']))
+        res, one = self.cast({'name': 'X', 'fonts': {'system': 'Inter, sans-serif', 'nosuch': None}}, sub='one')
+        dec = json.loads(read(os.path.join(one, 'decisions.json')))
+        self.assertEqual(dec['fonts'], {'system': 'Inter, sans-serif'})
+        res, two = self.cast(dec, sub='two')
+        self.assertEqual(read(os.path.join(one, 'tokens.css')), read(os.path.join(two, 'tokens.css')))
+        # A base may have a slot of its own.
+        base = os.path.join(self.tmp, 'base')
+        shutil.copytree(BASE, base)
+        tok = H.load_tokens(base)
+        tok['type']['families']['mono'] = 'monospace'
+        H.write_text(os.path.join(base, 'tokens.json'), json.dumps(tok))
+        H.cast({'name': 'X', 'fonts': {'mono': 'Courier'}}, base, os.path.join(self.tmp, 'three'))
+        self.assertEqual(json.loads(read(os.path.join(self.tmp, 'three', 'decisions.json')))['fonts'], {'mono': 'Courier'})
+
+    def test_changed_font_is_listed(self):
+        res, out = self.cast({'name': 'X', 'fonts': {'sans': '"Inter", sans-serif', 'display': 'My_Font'}})
+        text = read(os.path.join(out, 'README.md'))
+        self.assertNotIn('equals the base', text)
+        self.assertIn('| `font-sans` | "Ubuntu", "Helvetica Neue", sans-serif | "Inter", sans-serif |\n| `font-display` | ', text)
+        self.assertNotIn('font-tweet', text)
+        self.assertEqual((res['changed'], [f[0] for f in res['fonts']]), ([], ['font-sans', 'font-display']))
+        dec = os.path.join(self.tmp, 'd.json')
+        H.write_text(dec, '{"name": "X", "fonts": {"sans": "Inter"}}')
+        self.assertIn('font-sans      "Ubuntu", "Helvetica Neue", sans-serif -> Inter\n', self.run_main('cast', dec, '--out', os.path.join(self.tmp, 'cli'))[1])
+        # A font set to its base value changes nothing.
+        same = H.load_tokens(BASE)['type']['families']['sans']
+        res, out = self.cast({'name': 'X', 'fonts': {'sans': same}}, sub='same')
+        self.assertIn('Nothing. This fork equals the base.', read(os.path.join(out, 'README.md')))
+
+    def test_fork_of_a_fork_keeps_the_licence(self):
+        res, one = self.cast({'name': 'One', 'main': '#0B1F3A'}, sub='one')
+        two, three = os.path.join(self.tmp, 'two'), os.path.join(self.tmp, 'three')
+        H.cast({'name': 'Two'}, one, two)
+        H.cast({'name': 'Three'}, two, three)
+        for d in (one, two, three):
+            self.assertEqual(read(os.path.join(d, 'LICENSE-FDS')), read(os.path.join(BASE, 'LICENSE')))
+        # The fork may hold a licence of its own. The FDS one still wins, and the cast says what it left.
+        H.write_text(os.path.join(one, 'LICENSE'), 'Brand terms\n')
+        res = H.cast({'name': 'Four'}, one, os.path.join(self.tmp, 'four'))
+        self.assertEqual(read(os.path.join(self.tmp, 'four', 'LICENSE-FDS')), read(os.path.join(BASE, 'LICENSE')))
+        self.assertIn('LICENSE of its own', ' '.join(res['warnings']))
+
+    def test_no_licence_stops(self):
+        res, one = self.cast({'name': 'One'}, sub='one')
+        out = os.path.join(self.tmp, 'two')
+        for text in (None, ''):
+            os.remove(os.path.join(one, 'LICENSE-FDS'))
+            if text is not None:
+                H.write_text(os.path.join(one, 'LICENSE-FDS'), text)
+            with self.assertRaisesRegex(SystemExit, 'no licence file'):
+                H.cast({'name': 'Two'}, one, out)
+            self.assertFalse(os.path.exists(out))
+            H.write_text(os.path.join(one, 'LICENSE-FDS'), 'x')
+
     def test_override_loop(self):
         for over in ({'ink': '{text}'}, {'ink': 'var(--ink)'}, {'ink': 'var(--text)'}, {'muted': 'var(--line)', 'line': 'var(--muted)'},
                      {'muted': 'var(--line)', 'line': '{sky}', 'sky': 'var(--muted)'}):

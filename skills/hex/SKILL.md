@@ -48,7 +48,7 @@ If a `decisions.json` is already there, use another file name.
   "accent": null,
   "constants": {"tara-gold": "#F2A541"},
   "overrides": {},
-  "fonts": {"sans": null, "tweet": null, "display": null},
+  "fonts": {"sans": null, "tweet": null, "display": null, "system": null},
   "logo": {"dark": null, "light": null},
   "notes": ""
 }

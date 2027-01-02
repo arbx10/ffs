@@ -37,7 +37,7 @@ BLANK = {
     'accent': None,
     'constants': {},
     'overrides': {},
-    'fonts': {'sans': None, 'tweet': None, 'display': None},
+    'fonts': {'sans': None, 'tweet': None, 'display': None, 'system': None},
     'logo': {'dark': None, 'light': None},
     'notes': '',
 }
@@ -175,11 +175,30 @@ def resolve(cmap, name, depth=0):
     return v
 
 
-# A colour value HEX will write into CSS and HTML: a hex code, a token alias or a named colour.
+# A colour value HEX will write into CSS and HTML: a hex code, a token alias or a function. Names are listed below.
 # A colour function may hold plain numbers only. The Lab family may also take a minus sign.
 COLOUR = re.compile(r'#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\{[a-z0-9-]+\}'
                     r'|rgba?\([0-9., %/]+\)|hsla?\((?:[0-9., %/]|deg)+\)'
-                    r'|(?:oklch|oklab|lab|lch)\((?:[0-9. %/]|(?<=[ (])-(?=[0-9.])|deg|none)+\)|[a-zA-Z]{3,24}')
+                    r'|(?:oklch|oklab|lab|lch)\((?:[0-9. %/]|(?<=[ (])-(?=[0-9.])|deg|none)+\)')
+# The named colours of CSS Color 4, and its two keywords that work as a colour in any place.
+COLOUR_NAMES = frozenset('''
+    aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse
+    chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
+    darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet
+    deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green
+    greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral
+    lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray
+    lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple
+    mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite
+    navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink
+    plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue
+    slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow
+    yellowgreen
+    transparent currentcolor'''.split())
+
+
+def is_colour(s):
+    return bool(COLOUR.fullmatch(s)) or (s.isascii() and s.lower() in COLOUR_NAMES)
 
 
 def css_value(v):
@@ -633,7 +652,7 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
         s = v.strip() if isinstance(v, str) else ''
         s = '#' + s if re.fullmatch(r'[0-9a-fA-F]{3,8}', s) else s
         s = as_alias(s)
-        if not COLOUR.fullmatch(s) or (ALIAS.fullmatch(s) and s[1:-1] not in idx):
+        if not is_colour(s) or (ALIAS.fullmatch(s) and s[1:-1] not in idx):
             raise SystemExit('override is not a colour: %s = %r\nuse a hex code, {token}, var(--token), a colour name or a function like rgb().' % (n, str(v)[:80]))
         over[n] = norm(s) if s.startswith('#') and not see_through(s) else s
 
@@ -787,6 +806,8 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
                 raise SystemExit('font is not a plain CSS family list: %s = %r' % (k, str(v)[:80]))
             fonts_set.append(k)
 
+    had = base['type']['families']
+    new_fonts = [('font-' + k, had[k], tok['type']['families'][k]) for k in fonts_set if had[k] != tok['type']['families'][k]]
     changed = [(n, was.get(n), now[n]) for n in touched if (was.get(n) or '').lower() != now[n].lower()]
     base_name = base.get('name', 'Forever Design System')
     tok['name'] = '%s Design System' % name
@@ -807,22 +828,29 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
     (tokens + str(base_name)).encode('utf-8')   # broken text in the base stops here too
     # Only the fields HEX knows go on into the fork. An extra field could carry an order to the next agent.
     kept = {k: v for k, v in copy.deepcopy(dec).items() if k in BLANK}   # a very deep file fails here, not half way
-    for k in ('fonts', 'logo'):
+    for k, known in (('fonts', {**BLANK['fonts'], **tok['type']['families']}), ('logo', BLANK['logo'])):
         if kept.get(k):
-            kept[k] = {n: v for n, v in kept[k].items() if n in BLANK[k]}
+            kept[k] = {n: v for n, v in kept[k].items() if n in known}
     extra = sorted(plain(k) for k in dec if k not in BLANK)
     if extra:
         warns.append('left out of the fork, HEX does not know: %s' % ', '.join(extra)[:200])
 
     why = 'base folder holds a link, and HEX copies real files only'
-    for top in ('tokens.json', 'components', 'assets', 'README.md', 'LICENSE'):
+    for top in ('tokens.json', 'components', 'assets', 'README.md', 'LICENSE', 'LICENSE-FDS'):
         refuse_links(os.path.join(base_dir, top), why)
+    # A fork keeps the FDS licence as LICENSE-FDS. So a fork of a fork takes it from there.
+    there = [f for f in ('LICENSE-FDS', 'LICENSE') if os.path.isfile(os.path.join(base_dir, f)) and os.path.getsize(os.path.join(base_dir, f))]
+    if not there:
+        raise SystemExit('the base has no licence file, and a fork must carry one: %s\nPut its LICENSE or LICENSE-FDS there first.' % plain(base_dir))
+    licence = there[0]
+    if len(there) == 2:
+        warns.append('the base also has a LICENSE of its own. HEX copied LICENSE-FDS only, so copy that one by hand')
     os.makedirs(out_dir)
     for sub in ('components', 'assets'):
         src = os.path.join(base_dir, sub)
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(out_dir, sub), symlinks=True)
-    for src, dst in (('README.md', 'FDS-README.md'), ('LICENSE', 'LICENSE-FDS')):
+    for src, dst in (('README.md', 'FDS-README.md'), (licence, 'LICENSE-FDS')):
         p = os.path.join(base_dir, src)
         if os.path.isfile(p):
             shutil.copyfile(p, os.path.join(out_dir, dst), follow_symlinks=False)
@@ -892,9 +920,10 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
     if code:
         L.append('Short code: %s.' % code)
     L += ['', '## What differs from the base', '']
-    if changed:
+    if changed or new_fonts:
         L += ['| Token | Base | %s |' % md(name), '| --- | --- | --- |']
         L += ['| `%s` | %s | %s |' % (n, old if old else 'new', new) for n, old, new in changed]
+        L += ['| `%s` | %s | %s |' % (n, md(old), md(new)) for n, old, new in new_fonts]
     else:
         L.append('Nothing. This fork equals the base.')
     L += ['', 'Everything else is identical: grounds, type sizes, spacing, radii and components.']
@@ -998,7 +1027,7 @@ def build(dec, base_dir, out_dir, dec_dir='.'):
         '- Under 3 to 1: decoration only, never text.',
         '- A rule or chart bar under 3 to 1: decoration only. Put the number or a label beside it.', '']))
 
-    return {'name': tok['name'], 'out': out_dir, 'changed': changed, 'table': table, 'warnings': warns,
+    return {'name': tok['name'], 'out': out_dir, 'changed': changed, 'fonts': new_fonts, 'table': table, 'warnings': warns,
             'link_how': link_how, 'chosen': chosen, 'own_fails': [r for r in table if not r['ok'] and (r['text'] in touched or r['ground'] in touched)]}
 
 
@@ -1064,7 +1093,7 @@ def run(argv=None):
             print(json.dumps(res, indent=2))
         else:
             say('cast: %s -> %s' % (res['name'], res['out']))
-            for n, old, new in res['changed']:
+            for n, old, new in res['changed'] + res['fonts']:
                 say('  %-14s %s -> %s' % (n, old if old else 'new', new))
             print('  chosen by the cast:')
             for line in filter(None, chosen_lines(res['chosen'], res['changed'])):
