@@ -838,6 +838,54 @@ class Logos(Case):
         self.assertEqual(len(res['warnings']), 1)
         self.assertRegex(res['warnings'][0], r'^logo holds script, event handlers, so .*b\.svg$')
 
+    def test_svg_short_list(self):
+        """The check knows what a drawing holds and warns on the rest. So a new way to load a file is caught too."""
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">%s</svg>'
+        far = 'https://x.invalid/a'
+        bad = ('<set attributeName="href" to="%s"/>', '<animate attributeName="xlink:href" values="%s"/>', '<g style="fill:\\75rl(%s)"/>', '<style>@im\\70ort "%s";</style>',
+               '<g style="background:image-set(\'%s\' 1x)"/>', '<style>a{background:-webkit-image-set("%s" 1x)}</style>', '<foreignObject><img srcset="%s 1x"/></foreignObject>',
+               '<foreignObject><video poster="%s"/></foreignObject>', '<foreignObject><table background="%s"/></foreignObject>', '<foreignObject><iframe srcdoc="%s"/></foreignObject>',
+               '<meta http-equiv="refresh" content="0;url=%s"/>', '<feImage href="%s"/>', '<image HREF="%s"/>', '<g cursor="url(%s),auto"/>', '<g fill="url(%s#a)"/>', '<g xml:base="%s"/>',
+               '<image x:href="%s" xmlns:x="http://www.w3.org/1999/xlink"/>', '<img xmlns="http://www.inkscape.org/x" srcset="%s"/>')
+        for part in bad:
+            self.assertTrue(H.svg_risks((svg % (part % far)).encode()), part)
+        # A web page and an XML reader disagree on where each of these ends.
+        for part in ('<!--><b/>-->', '<title><![CDATA[><b>]]></title>', '<title><style/></title>', '<?a ><b?>', '<h:b xmlns:h="http://www.w3.org/1999/xhtml"/>'):
+            self.assertRegex(' '.join(H.svg_risks((svg % part).encode())), 'parts HEX does not know', part)
+        for text in ('', '<svg>', '<html/>', '<!DOCTYPE svg SYSTEM "%s"><svg/>' % far, '<!DOCTYPE svg [<!ATTLIST svg onload CDATA "x()">]><svg/>', '<!DOCTYPE svg [<!-- ><b> -->]><svg/>',
+                     '<!DOCTYPE svg [<!ENTITY a "&#60;b>">]><svg>&a;</svg>', '<!DOCTYPE svg [<!ENTITY a SYSTEM "a">]><svg>&a;</svg>', '<!DOCTYPE svg [<!NOTATION a SYSTEM "><b>">]><svg/>'):
+            self.assertTrue(H.svg_risks(text.encode()), text)
+        names = H.svg_risks((svg % ''.join('<t%d/>' % i for i in range(9))).encode())
+        self.assertEqual(names, ['parts HEX does not know (t0, t1, t2, t3, t4, and more)'])
+
+    def test_ordinary_logos_pass(self):
+        """What the usual drawing tools write draws no warning."""
+        inkscape = '''<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg width="48" height="48" viewBox="0 0 48 48" version="1.1" id="svg5" inkscape:version="1.2" sodipodi:docname="logo.svg"
+ xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+ xmlns="http://www.w3.org/2000/svg" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<sodipodi:namedview id="n" pagecolor="#ffffff" showgrid="false"><inkscape:grid type="xygrid"/></sodipodi:namedview>
+<metadata><rdf:RDF><cc:Work rdf:about=""><dc:format>image/svg+xml</dc:format><dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/></cc:Work></rdf:RDF></metadata>
+<defs><linearGradient inkscape:collect="always" id="a"><stop style="stop-color:#000000;stop-opacity:1;" offset="0"/></linearGradient></defs>
+<g inkscape:label="Layer (1)" inkscape:groupmode="layer"><path style="fill:url(#a);stroke-width:0.26" d="M0 0h9z" sodipodi:nodetypes="ccc"/></g></svg>'''
+        illustrator = '''<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 24.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+<!ENTITY ns_svg "http://www.w3.org/2000/svg"><!ENTITY ns_ai "http://ns.adobe.com/AdobeIllustrator/10.0/">]>
+<svg version="1.1" id="Layer_1" xmlns="&ns_svg;" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:i="&ns_ai;" x="0px" y="0px" viewBox="0 0 9 9" style="enable-background:new 0 0 9 9;" xml:space="preserve">
+<style type="text/css"><![CDATA[ .st0{fill:#FFF;} .st1{clip-path:url(#S_);} @font-face{font-family:x;src:url("data:font/woff2;base64,AAAA") format("woff2")} ]]></style>
+<g i:extraneous="self"><clipPath id="S_"><use xlink:href="#R_" style="overflow:visible;"/></clipPath><text transform="matrix(1 0 0 1 3 4)" style="font-family:'Myriad-Roman';">R&amp;D</text></g></svg>'''
+        figma = '''<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g filter="url(#f)"><path fill-rule="evenodd" clip-rule="evenodd" d="M1 1Z" fill="url(#p)"/></g>
+<defs><pattern id="p" patternContentUnits="objectBoundingBox" width="1" height="1"><use xlink:href="#i" transform="scale(0.01)"/></pattern><filter id="f" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="B"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0"/></filter><image id="i" width="1" height="1" xlink:href="data:image/png;base64,AAAA"/></defs></svg>'''
+        sketch = '<svg viewBox="0 0 1 1" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo (1)"><title>Logo &lt;1&gt;</title><desc>Created with Sketch.</desc><g id="Page-1" stroke="none" data-name="Layer (2)"/></svg>'
+        for text in (inkscape, illustrator, figma, sketch):
+            self.assertEqual(H.svg_risks(text.encode()), [], text[:200])
+        self.assertEqual(H.svg_risks(sketch.encode('utf-16')), [])
+        for f in ('logo-placeholder-dark.svg', 'logo-placeholder-light.svg', 'star.svg'):
+            self.assertEqual(H.svg_risks(read(os.path.join(BASE, 'assets', f)).encode()), [], f)
+
     def test_logo_type_and_path(self):
         src = os.path.join(self.tmp, 'private')
         os.makedirs(src)

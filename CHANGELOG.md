@@ -6,6 +6,7 @@
 - HEX keeps the `system` font in the fork's decisions file, so a second cast holds it.
 - HEX refuses a colour word that is not a CSS colour name. It also takes `transparent` and `currentcolor`.
 - A fork's guide lists each changed font. A fork that changes only fonts no longer says it equals the base.
+- The SVG logo check uses a short list of drawing parts. HEX warns on anything else, and names it.
 - The brand name reads "Favstar", one word, in the guides, the token notes and the marketplace file.
 - The leak scan catches US and Canadian phone numbers that start with `1-`.
 - HEX refuses a brand name that is not a name: over 40 letters or five words, a sentence, a link or a control character.

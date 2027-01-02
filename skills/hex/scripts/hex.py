@@ -22,6 +22,7 @@ import shutil
 import sys
 import tempfile
 import unicodedata
+from xml.parsers import expat
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_BASE = os.path.normpath(os.path.join(HERE, '..', 'base'))
@@ -508,11 +509,142 @@ SVG_RISKS = (
 )
 
 
+# What an ordinary logo is drawn with. Anything else gets a warning, so a new way to load a file is caught too.
+SVG_TAGS = frozenset('''
+    svg g defs symbol use switch view title desc metadata style path rect circle ellipse line polyline polygon text tspan textPath image
+    linearGradient radialGradient stop clipPath mask pattern marker filter feBlend feColorMatrix feComponentTransfer feComposite
+    feConvolveMatrix feDiffuseLighting feDisplacementMap feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR
+    feGaussianBlur feImage feMerge feMergeNode feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence'''.split())
+SVG_FREE = frozenset('id class role lang d points title name'.split())   # plain text or numbers, which load nothing
+SVG_ATTRS = SVG_FREE | frozenset('''
+    style version baseProfile viewBox preserveAspectRatio x y x1 y1 x2 y2 cx cy r rx ry fx fy fr dx dy width height transform pathLength
+    rotate textLength lengthAdjust startOffset method spacing side space enable-background focusable tabindex type media zoomAndPan
+    contentScriptType contentStyleType requiredFeatures requiredExtensions systemLanguage
+    gradientUnits gradientTransform spreadMethod offset clipPathUnits maskUnits maskContentUnits patternUnits patternContentUnits
+    patternTransform markerWidth markerHeight markerUnits refX refY orient filterUnits primitiveUnits filterRes in in2 result values
+    stdDeviation mode operator k1 k2 k3 k4 order kernelMatrix divisor bias targetX targetY edgeMode preserveAlpha kernelUnitLength
+    surfaceScale diffuseConstant specularConstant specularExponent limitingConeAngle pointsAtX pointsAtY pointsAtZ azimuth elevation z
+    scale xChannelSelector yChannelSelector baseFrequency numOctaves seed stitchTiles radius tableValues slope intercept amplitude exponent
+    alignment-baseline baseline-shift clip clip-path clip-rule color color-interpolation color-interpolation-filters color-rendering
+    direction display dominant-baseline fill fill-opacity fill-rule filter flood-color flood-opacity font font-family font-feature-settings
+    font-kerning font-size font-size-adjust font-stretch font-style font-variant font-weight glyph-orientation-horizontal
+    glyph-orientation-vertical image-rendering isolation kerning letter-spacing lighting-color line-height marker marker-end marker-mid
+    marker-start mask mask-type mix-blend-mode opacity overflow paint-order pointer-events shape-rendering stop-color stop-opacity stroke
+    stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-miterlimit stroke-opacity stroke-width text-align text-anchor
+    text-decoration text-rendering transform-origin unicode-bidi vector-effect visibility white-space word-spacing writing-mode'''.split())
+# Notes that drawing tools leave. No browser acts on them.
+SVG_TOOLS = re.compile(r'http://(?:www\.inkscape\.org|sodipodi\.sourceforge\.net|ns\.adobe\.com|purl\.org/dc|www\.serif\.com|www\.corel\.com)/'
+                       r'|https?://(?:creativecommons\.org/ns|web\.resource\.org/cc/|www\.bohemiancoding\.com/sketch|www\.figma\.com/|boxy-svg\.com)'
+                       r'|http://www\.w3\.org/1999/02/22-rdf-syntax-ns#|adobe:ns:meta/')
+SVG_NS, XLINK_NS, XML_NS = 'http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xlink', 'http://www.w3.org/XML/1998/namespace'
+NEAR_LINK = SAFE_LINK.replace('(?!', '(?:', 1)   # the same short list, now as what a link must be
+CSS_CALLS = frozenset('''
+    rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix var calc min max clamp matrix matrix3d translate translatex translatey
+    translatez translate3d scale scalex scaley scalez scale3d rotate rotatex rotatey rotatez rotate3d skew skewx skewy perspective
+    cubic-bezier steps linear blur brightness contrast drop-shadow grayscale hue-rotate invert opacity saturate sepia
+    circle ellipse inset polygon path rect format local not is where nth-child nth-last-child nth-of-type nth-last-of-type lang'''.split())
+CSS_RULES = {'media', 'supports', 'font-face', 'keyframes', '-webkit-keyframes', 'charset'}
+
+
+def css_loads(s):
+    """True when this style text may load a file, or holds something HEX does not know."""
+    s = re.sub(r'(?i)(?<![\w-])url\(\s*(["\']?)' + NEAR_LINK + r'[^"\'()\s\\]*\1\s*\)', ' ', s)
+    return ('\\' in s or '<' in s or any(c.lower() not in CSS_CALLS for c in re.findall(r'(?<![@\w-])([\w-]+)\(', s))
+            or any(r.lower() not in CSS_RULES for r in re.findall(r'@([\w-]+)', s)))
+
+
+def svg_strange(data):
+    """Each thing in the file that is not on the short lists, as a set of (kind, name).
+    The file is read as XML. Where a web page would read the same text in another way, that part counts as strange too."""
+    found, stack, style = set(), [], []
+    links = lambda name: found.add(('links to other files', name))
+    part = lambda name: found.add(('part', name[:30]))
+
+    def start(tag, attrs):
+        bits = tag.split('\x1f')
+        ns, name, prefixed = bits[0] if len(bits) > 1 else '', bits[1] if len(bits) > 1 else tag, len(bits) > 2
+        # A page inlines by name alone. So a name with no prefix is judged as SVG, whatever its namespace says.
+        tool = prefixed and bool(SVG_TOOLS.match(ns))
+        if name.lower() == 'script':
+            found.add(('script', name))
+        elif not tool and (name not in SVG_TAGS or (prefixed and ns != SVG_NS)):
+            part(name)
+        if stack and stack[-1] in ('title', 'desc', 'style'):
+            part('%s inside %s' % (name[:12], stack[-1]))   # a page reads the inside of these three in another way
+        stack.append(name)
+        for key, v in attrs.items():
+            bits = key.split('\x1f')
+            ns, at = (bits[0], bits[1]) if len(bits) > 1 else ('', key)
+            if at.lower() in ('href', 'src'):
+                if v.strip() and not re.match(NEAR_LINK, v.strip(), re.I):
+                    links(at)
+            elif at.lower() == 'base' and ns == XML_NS:
+                links('xml:base')
+            elif not ns and at.lower().startswith('on'):
+                found.add(('event handlers', at))
+            elif ns:
+                if not (SVG_TOOLS.match(ns) or ns == XLINK_NS or (ns == XML_NS and at in ('space', 'lang', 'id'))):
+                    part(at)
+            elif not (tool or at in SVG_ATTRS or re.fullmatch(r'(?:aria|data)-[\w.-]+', at)):
+                part(at)
+            elif at not in SVG_FREE and not re.match(r'aria-|data-', at) and css_loads(v):
+                links(at)
+
+    def end(tag):
+        stack.pop()
+
+    def text(s):
+        if stack and stack[-1] == 'style':
+            style.append(s)
+
+    def note(s):
+        if s.startswith(('>', '->')) or (in_head[0] and re.search('[<>]', s)):
+            part('an odd comment')
+
+    def cdata():
+        if not stack or stack[-1] != 'style':
+            part('CDATA')
+
+    def entity(name, is_parameter, value, base, system, public, notation):
+        if value is None:
+            links('ENTITY')
+        elif is_parameter or re.search('[<>&"\']', value):
+            part('ENTITY')
+
+    def doctype(name, system, public, subset):
+        in_head[0] = True
+        if system and not re.fullmatch(r'https?://www\.w3\.org/[\w./-]+\.dtd', system):
+            links('DOCTYPE')
+
+    def done():
+        in_head[0] = False
+
+    in_head = [False]
+    x = expat.ParserCreate(namespace_separator='\x1f')
+    x.namespace_prefixes = x.buffer_text = True
+    x.StartElementHandler, x.EndElementHandler, x.CharacterDataHandler = start, end, text
+    x.CommentHandler, x.StartCdataSectionHandler, x.EntityDeclHandler = note, cdata, entity
+    x.StartDoctypeDeclHandler, x.EndDoctypeDeclHandler = doctype, done
+    x.NotationDeclHandler = lambda *a: part('NOTATION')
+    x.SkippedEntityHandler = lambda name, is_parameter: part('&%s;' % name)
+    x.ProcessingInstructionHandler = lambda name, v: links(name) if name == 'xml-stylesheet' else part(name) if name != 'xpacket' or re.search('[<>]', v) else None
+    try:
+        x.Parse(data, True)
+    except (expat.ExpatError, ValueError, LookupError):
+        part('text that is not sound XML')
+    if css_loads(''.join(style)):
+        links('style')
+    return found
+
+
 def svg_risks(data):
     """What an SVG holds beyond a drawing. A page that inlines it would run or load these."""
     text = html.unescape(html.unescape(data.decode('utf-8', 'replace').replace('\0', '')))
     text = re.sub(r'\s+', ' ', text)   # short runs keep the searches quick
-    return [word for word, rx in SVG_RISKS if rx.search(text)]
+    found = svg_strange(data)
+    risks = [word for word, rx in SVG_RISKS if rx.search(text) or any(kind == word for kind, _ in found)]
+    odd = sorted(name for kind, name in found if kind == 'part')
+    return risks + (['parts HEX does not know (%s)' % ', '.join(odd[:5] + ['and more'] * (len(odd) > 5))] if odd else [])
 
 
 def logo_path(p, dec_dir):

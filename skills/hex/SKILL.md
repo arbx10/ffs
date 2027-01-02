@@ -63,7 +63,8 @@ HEX refuses some values, because other agents will read the fork:
 
 - `name` is a brand name in any script: 40 letters and five words at most. No sentences, no links.
 - `notes` stay in `decisions.json`. No guide in the fork repeats them.
-- A logo must sit in the folder of the decisions file. HEX refuses links, and warns when an SVG holds more than a drawing.
+- A logo must sit in the folder of the decisions file. HEX refuses links.
+  It knows a short list of SVG drawing parts, and warns on any other. Never inline a logo that drew a warning.
 
 If HEX refuses a value, show the user its message. Never reword a value to get past it.
 
